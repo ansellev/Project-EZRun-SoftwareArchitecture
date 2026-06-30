@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html,
+body,
+#root{
+    width:100%;
+    min-height:100vh;
+}
+
+body{
+    background:#08090d;
+    color:white;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* Neon Background */
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at top left,#00e5ff22,transparent 30%),
+        radial-gradient(circle at bottom right,#a855f722,transparent 30%);
+    z-index:-1;
+}
+
+/* Glass Card */
+.glass{
+
+    background:rgba(25,25,35,.6);
+
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(0,255,255,.25);
+
+    border-radius:20px;
+
+    box-shadow:
+
+        0 0 20px rgba(0,255,255,.15),
+
+        0 0 40px rgba(168,85,247,.08);
+
+}
+
+/* Neon Button */
+
+.neon-btn{
+
+    background:#06b6d4;
+
+    color:black;
+
+    font-weight:bold;
+
+    transition:.3s;
+
+}
+
+.neon-btn:hover{
+
+    box-shadow:
+
+    0 0 15px cyan,
+
+    0 0 30px cyan;
+
+}
+
+/* Input */
+
+.input{
+
+    width:100%;
+
+    padding:14px;
+
+    border-radius:12px;
+
+    background:#111827;
+
+    color:white;
+
+    border:1px solid #06b6d4;
+
+}
+
+.input:focus{
+
+    outline:none;
+
+    box-shadow:
+
+    0 0 12px cyan;
+
+}

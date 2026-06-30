@@ -1,0 +1,81 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RunStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  user_id       String   @id @default(uuid())
+  username      String   @unique
+  email         String   @unique
+  country       String   @default("Indonesia")
+  password_hash String
+  role          Role     @default(USER)
+  created_at    DateTime @default(now())
+  runs          Run[]
+  comments      Comment[]
+}
+
+model Game {
+  game_id     String   @id @default(uuid())
+  title       String
+  description String?
+  created_at  DateTime @default(now())
+
+  categories  Category[]
+  runs          Run[]
+}
+
+model Category {
+  category_id String   @id @default(uuid())
+  name        String
+  game_id     String
+  game        Game @relation(fields: [game_id], references: [game_id])
+  created_at  DateTime @default(now())
+  runs          Run[]
+}
+
+model Run {
+  run_id        String   @id @default(uuid())
+  user_id       String
+  game_id       String
+  category_id   String
+  time_seconds  Int
+  video_url     String
+  status        RunStatus @default(PENDING)
+  created_at    DateTime @default(now())
+
+  user          User      @relation(fields: [user_id], references: [user_id])
+  game          Game      @relation(fields: [game_id], references: [game_id])
+  category      Category  @relation(fields: [category_id], references: [category_id])
+
+  comments      Comment[]
+}
+
+model Comment {
+  comment_id    String @id @default(uuid())
+
+  content       String
+
+  created_at    DateTime @default(now())
+
+  user_id       String
+  run_id        String
+
+  user          User     @relation(fields: [user_id], references: [user_id])
+  run           Run      @relation(fields: [run_id], references: [run_id])
+}
