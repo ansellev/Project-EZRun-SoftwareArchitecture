@@ -1,7 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import Layout from "../components/Layout";
 import GameForm from "../components/GameForm";
+
+import PageHeader from "../components/ui/PageHeader";
+import Button from "../components/ui/Button";
+import SearchInput from "../components/ui/SearchInput";
+import Loading from "../components/ui/Loading";
+import EmptyState from "../components/ui/EmptyState";
+import Modal from "../components/ui/Modal";
+
+import GameCard from "../components/GameCard";
 
 import {
     getGames,
@@ -15,23 +24,49 @@ import { isAdmin } from "../utils/auth";
 export default function Games() {
 
     const [games, setGames] = useState([]);
+
+    const [loading, setLoading] = useState(true);
+
+    const [search, setSearch] = useState("");
+
     const [showForm, setShowForm] = useState(false);
+
     const [editingGame, setEditingGame] = useState(null);
 
     useEffect(() => {
+
         loadGames();
+
     }, []);
 
     async function loadGames() {
+
         try {
+
+            setLoading(true);
+
             const response = await getGames();
+
             setGames(response.data);
-        } catch (err) {
-            console.log(err);
+
         }
+
+        catch (err) {
+
+            console.log(err);
+
+        }
+
+        finally {
+
+            setLoading(false);
+
+        }
+
     }
 
     async function saveGame(data) {
+
         try {
 
             if (editingGame) {
@@ -41,32 +76,61 @@ export default function Games() {
                     data
                 );
 
-            } else {
+            }
+
+            else {
 
                 await createGame(data);
 
             }
 
             setShowForm(false);
+
             setEditingGame(null);
 
             loadGames();
 
-        } catch (err) {
+        }
+
+        catch (err) {
 
             console.log(err);
 
+            alert(
+
+                err.response?.data?.message ||
+
+                "Unable to save game."
+
+            );
+
         }
+
     }
 
     async function remove(id) {
 
-        if (!window.confirm("Delete this game?"))
-            return;
+        const confirmDelete = window.confirm(
 
-        await deleteGame(id);
+            "Delete this game?"
 
-        loadGames();
+        );
+
+        if (!confirmDelete) return;
+
+        try {
+
+            await deleteGame(id);
+
+            loadGames();
+
+        }
+
+        catch (err) {
+
+            console.log(err);
+
+        }
 
     }
 
@@ -78,25 +142,44 @@ export default function Games() {
 
     }
 
-    return (
+    function view(game) {
+
+        alert(
+
+            `${game.title}\n\n${game.description}`
+
+        );
+
+    }
+
+    const filteredGames = useMemo(() => {
+
+        return games.filter((game) =>
+
+            game.title
+
+                .toLowerCase()
+
+                .includes(search.toLowerCase())
+
+        );
+
+    }, [games, search]);
+        return (
 
         <Layout>
 
-            <div className="flex justify-between items-center mb-8">
+            <PageHeader
 
-                <h1 className="text-5xl font-bold text-cyan-400">
+                title="Games"
 
-                    Games
+                subtitle="Browse all available speedrun games."
 
-                </h1>
-
-                {
+                action={
 
                     isAdmin() && (
 
-                        <button
-
-                            className="bg-cyan-500 hover:bg-cyan-400 px-5 py-3 rounded-xl font-bold text-black"
+                        <Button
 
                             onClick={() => {
 
@@ -110,147 +193,131 @@ export default function Games() {
 
                             + Add Game
 
-                        </button>
+                        </Button>
 
                     )
 
                 }
 
+            />
+
+            <Modal
+
+    open={showForm}
+
+    onClose={() => {
+
+        setShowForm(false);
+
+        setEditingGame(null);
+
+    }}
+
+    title={
+
+        editingGame
+
+            ? "Edit Game"
+
+            : "Add New Game"
+
+    }
+
+    subtitle="Manage game information"
+
+    size="md"
+
+>
+
+    <GameForm
+
+        onSubmit={saveGame}
+
+        initialData={
+
+            editingGame || {
+
+                title: "",
+
+                description: "",
+
+            }
+
+        }
+
+    />
+
+</Modal>
+
+            <div className="mb-8">
+
+                <SearchInput
+
+                    value={search}
+
+                    onChange={(e) =>
+
+                        setSearch(e.target.value)
+
+                    }
+
+                    placeholder="Search games..."
+
+                />
+
             </div>
 
             {
 
-                isAdmin() && showForm && (
+                loading ? (
 
-                    <GameForm
+                    <Loading />
 
-                        onSubmit={saveGame}
+                ) : filteredGames.length === 0 ? (
 
-                        initialData={
+                    <EmptyState
 
-                            editingGame || {
+                        title="No Games Found"
 
-                                title: "",
+                        description="There are no games matching your search."
 
-                                description: "",
+                    />
 
-                            }
+                ) : (
+
+                    <div
+
+                        className="
+                        grid
+                        grid-cols-1
+                        md:grid-cols-2
+                        xl:grid-cols-3
+                        2xl:grid-cols-4
+                        gap-6">
+
+                        {
+
+                            filteredGames.map((game) => (
+
+                                <GameCard
+
+                                    key={game.game_id}
+    game={game}
+    admin={isAdmin()}
+    onEdit={edit}
+    onDelete={remove}
+
+                                />
+
+                            ))
 
                         }
 
-                    />
+                    </div>
 
                 )
 
             }
-
-            <table className="w-full mt-8">
-
-                <thead>
-
-                    <tr className="border-b border-cyan-500">
-
-                        <th className="py-3 text-left">
-
-                            Title
-
-                        </th>
-
-                        <th className="text-left">
-
-                            Description
-
-                        </th>
-
-                        {
-
-                            isAdmin() && (
-
-                                <th className="text-center">
-
-                                    Action
-
-                                </th>
-
-                            )
-
-                        }
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    {
-
-                        games.map((game) => (
-
-                            <tr
-
-                                key={game.game_id}
-
-                                className="border-b border-gray-700"
-
-                            >
-
-                                <td className="py-4">
-
-                                    {game.title}
-
-                                </td>
-
-                                <td>
-
-                                    {game.description}
-
-                                </td>
-
-                                {
-
-                                    isAdmin() && (
-
-                                        <td className="text-center">
-
-                                            <button
-
-                                                className="bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-2 rounded mr-3"
-
-                                                onClick={() => edit(game)}
-
-                                            >
-
-                                                Edit
-
-                                            </button>
-
-                                            <button
-
-                                                className="bg-red-500 hover:bg-red-400 px-4 py-2 rounded"
-
-                                                onClick={() => remove(game.game_id)}
-
-                                            >
-
-                                                Delete
-
-                                            </button>
-
-                                        </td>
-
-                                    )
-
-                                }
-
-                            </tr>
-
-                        ))
-
-                    }
-
-                </tbody>
-
-            </table>
 
         </Layout>
 

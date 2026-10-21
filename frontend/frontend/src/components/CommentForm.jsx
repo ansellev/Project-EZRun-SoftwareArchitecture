@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import Button from "./ui/Button";
+
 export default function CommentForm({
 
     runId,
@@ -30,19 +32,9 @@ export default function CommentForm({
 
     return (
 
-        <form
+        <form onSubmit={submit} className="space-y-4">
 
-            onSubmit={submit}
-
-            className="glass p-6 rounded-xl mt-8"
-
-        >
-
-            <h2
-
-                className="text-2xl text-cyan-400 mb-5"
-
-            >
+            <h2 className="text-2xl font-bold text-white">
 
                 Add Comment
 
@@ -52,29 +44,23 @@ export default function CommentForm({
 
                 className="input"
 
-                rows="4"
+                rows="3"
 
                 placeholder="Write your comment..."
 
                 value={content}
 
-                onChange={(e)=>
+                onChange={(e) => setContent(e.target.value)}
 
-                    setContent(e.target.value)
-
-                }
+                required
 
             />
 
-            <button
+            <Button type="submit" className="py-2.5 px-6">
 
-                className="neon-btn mt-5 px-6 py-3 rounded-xl"
+                Post Comment
 
-            >
-
-                Submit
-
-            </button>
+            </Button>
 
         </form>
 

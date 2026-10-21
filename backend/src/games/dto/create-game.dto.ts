@@ -1,13 +1,18 @@
 import {
   IsString,
-  IsOptional,
+  IsNotEmpty,
+  MinLength,
 } from 'class-validator';
 
 export class CreateGameDto {
+
   @IsString()
+  @IsNotEmpty()
+  @MinLength(2)
   title: string;
 
-  @IsOptional()
   @IsString()
-  description?: string;
+  @IsNotEmpty()
+  description: string;
+
 }

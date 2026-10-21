@@ -58,7 +58,7 @@ function Register() {
 
             <div className="glass w-[450px] p-10">
 
-                <h1 className="text-4xl font-bold text-center text-cyan-400">
+                <h1 className="text-4xl font-bold text-center text-[#5865F2]">
 
                     Create Account
 
@@ -134,7 +134,7 @@ function Register() {
 
                         to="/login"
 
-                        className="text-cyan-400 ml-2"
+                        className="text-[#5865F2] hover:underline ml-2"
 
                     >
 

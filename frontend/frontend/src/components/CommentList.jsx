@@ -1,5 +1,7 @@
 import { deleteComment } from "../services/comments";
 
+import Button from "./ui/Button";
+
 export default function CommentList({
 
     comments,
@@ -10,15 +12,7 @@ export default function CommentList({
 
     async function remove(commentId) {
 
-        if (
-
-            !window.confirm(
-
-                "Delete this comment?"
-
-            )
-
-        ) return;
+        if (!window.confirm("Delete this comment?")) return;
 
         try {
 
@@ -26,15 +20,9 @@ export default function CommentList({
 
             refresh();
 
-        }
+        } catch {
 
-        catch {
-
-            alert(
-
-                "Unable to delete comment."
-
-            );
+            alert("Unable to delete comment.");
 
         }
 
@@ -42,112 +30,95 @@ export default function CommentList({
 
     return (
 
-        <div className="mt-10">
+        <div className="mt-8 pt-8 border-t border-slate-800/60">
 
-            <h2
+            <h2 className="text-2xl font-bold text-white mb-6">
 
-                className="text-3xl text-cyan-400 mb-6"
-
-            >
-
-                Comments
+                Comments ({comments.length})
 
             </h2>
 
-            {
+            {comments.length === 0 ? (
 
-                comments.length === 0 &&
+                <p className="text-slate-500 text-sm">
 
-                <p>
-
-                    No comments yet.
+                    No comments yet. Start the conversation!
 
                 </p>
 
-            }
+            ) : (
 
-            {
+                <div className="space-y-4">
 
-                comments.map(comment=>(
-
-                    <div
-
-                        key={comment.comment_id}
-
-                        className="glass p-5 mb-5 rounded-xl"
-
-                    >
+                    {comments.map((comment) => (
 
                         <div
 
-                            className="flex justify-between"
+                            key={comment.comment_id}
+
+                            className="bg-[#2B2D31] border border-slate-800/60 p-5 rounded-2xl transition duration-200 hover:border-[#5865F2]/20"
 
                         >
 
-                            <h3
+                            <div className="flex justify-between items-start">
 
-                                className="font-bold"
+                                <div>
 
-                            >
+                                    <h3 className="font-bold text-[#8EA1FF]">
 
-                                {
+                                        {comment.user.username}
 
-                                    comment.user.username
+                                    </h3>
 
-                                }
+                                    <span className="text-xs text-slate-500 mt-0.5 block">
 
-                            </h3>
+                                        {new Date(comment.created_at).toLocaleString(undefined, {
 
-                            <small>
+                                            dateStyle: "medium",
 
-                                {
+                                            timeStyle: "short",
 
-                                    new Date(
+                                        })}
 
-                                        comment.created_at
+                                    </span>
 
-                                    )
+                                </div>
 
-                                    .toLocaleString()
+                                {(localStorage.getItem("userId") === comment.user.user_id ||
 
-                                }
+                                    localStorage.getItem("role") === "ADMIN") && (
 
-                            </small>
+                                    <Button
+
+                                        variant="danger"
+
+                                        className="py-1 px-3 text-xs"
+
+                                        onClick={() => remove(comment.comment_id)}
+
+                                    >
+
+                                        Delete
+
+                                    </Button>
+
+                                )}
+
+                            </div>
+
+                            <p className="mt-4 text-slate-200 text-sm leading-relaxed whitespace-pre-wrap">
+
+                                {comment.content}
+
+                            </p>
 
                         </div>
 
-                        <p
+                    ))}
 
-                            className="mt-4"
+                </div>
 
-                        >
-
-                            {
-
-                                comment.content
-
-                            }
-
-                        </p>
-
-                        {
-(
-    localStorage.getItem("userId") === comment.user.user_id ||
-    localStorage.getItem("role") === "ADMIN"
-) && (
-    <button
-        className="bg-red-500 px-4 py-2 rounded mt-5"
-        onClick={() => remove(comment.comment_id)}
-    >
-        Delete
-    </button>
-)}
-
-                    </div>
-
-                ))
-
-            }
+            )}
 
         </div>
 

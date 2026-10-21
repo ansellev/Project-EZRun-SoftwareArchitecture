@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
+
 import { Link } from "react-router-dom";
 
 import Layout from "../components/Layout";
+
+import PageHeader from "../components/ui/PageHeader";
+
+import Badge from "../components/ui/Badge";
 
 import { getProfile } from "../services/users";
 
 export default function Profile() {
 
     const [profile, setProfile] = useState(null);
-
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
 
@@ -19,59 +22,41 @@ export default function Profile() {
 
     async function loadProfile() {
 
-        try {
+    try {
 
-            const response = await getProfile(
+        const userId = localStorage.getItem("userId");
 
-                localStorage.getItem("userId")
+        if (!userId) {
 
-            );
+            console.log("User ID not found");
 
-            setProfile(response.data);
-
-        }
-
-        catch(err){
-
-            console.log(err);
+            return;
 
         }
 
-        finally{
+        const response = await getProfile(userId);
 
-            setLoading(false);
-
-        }
+        setProfile(response.data);
 
     }
 
-    if(loading){
+    catch (err) {
 
-        return(
-
-            <Layout>
-
-                <div className="glass p-10 rounded-xl">
-
-                    Loading...
-
-                </div>
-
-            </Layout>
-
-        );
+        console.log(err);
 
     }
 
-    if(!profile){
+}
 
-        return(
+    if (!profile) {
+
+        return (
 
             <Layout>
 
-                <div className="glass p-10 rounded-xl">
+                <div className="flex justify-center items-center py-20 text-slate-400">
 
-                    Unable to load profile.
+                    Loading profile data...
 
                 </div>
 
@@ -85,459 +70,331 @@ export default function Profile() {
 
     const stats = profile.statistics;
 
-    return(
+    return (
 
         <Layout>
 
-            <div className="max-w-7xl mx-auto">
+            <PageHeader
 
-                <h1 className="text-5xl font-bold text-cyan-400">
+                title="My Profile"
 
-                    My Profile
+                subtitle="Manage your personal information and check your performance stats."
 
-                </h1>
+            />
 
-                <div className="glass p-8 rounded-xl mt-10">
+            {/* Profile Info Cards */}
 
-                    <div className="grid grid-cols-2 gap-8">
+            <div className="glass p-8 rounded-3xl mb-8">
 
-                        <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
-                            <h2 className="text-cyan-400">
+                    <div>
 
-                                Username
+                        <span className="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-1">
 
-                            </h2>
+                            Username
 
-                            <p className="text-2xl">
+                        </span>
 
-                                {user.username}
+                        <p className="text-2xl font-bold text-white">{user.username}</p>
 
-                            </p>
+                    </div>
 
-                        </div>
+                    <div>
 
-                        <div>
+                        <span className="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-1">
 
-                            <h2 className="text-cyan-400">
+                            Email Address
 
-                                Email
+                        </span>
 
-                            </h2>
+                        <p className="text-2xl font-bold text-white">{user.email}</p>
 
-                            <p className="text-2xl">
+                    </div>
 
-                                {user.email}
+                    <div>
 
-                            </p>
+                        <span className="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-1">
 
-                        </div>
+                            Country / Region
 
-                        <div>
+                        </span>
 
-                            <h2 className="text-cyan-400">
+                        <p className="text-2xl font-bold text-white">🏁 {user.country || "Global"}</p>
 
-                                Country
+                    </div>
 
-                            </h2>
+                    <div>
 
-                            <p className="text-2xl">
+                        <span className="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-1">
 
-                                {user.country}
+                            Account Role
 
-                            </p>
+                        </span>
 
-                        </div>
+                        <p className="text-2xl font-bold text-[#8EA1FF]">{user.role}</p>
 
-                        <div>
+                    </div>
 
-                            <h2 className="text-cyan-400">
+                    <div>
 
-                                Role
+                        <span className="text-xs uppercase tracking-wider text-slate-500 font-bold block mb-1">
 
-                            </h2>
+                            Joined Since
 
-                            <p className="text-2xl">
+                        </span>
 
-                                {user.role}
+                        <p className="text-2xl font-bold text-white">
 
-                            </p>
+                            {new Date(user.created_at).toLocaleDateString(undefined, {
 
-                        </div>
+                                year: "numeric",
 
-                        <div>
+                                month: "long",
 
-                            <h2 className="text-cyan-400">
+                                day: "numeric",
 
-                                Joined
+                            })}
 
-                            </h2>
-
-                            <p className="text-2xl">
-
-                                {
-
-                                    new Date(
-
-                                        user.created_at
-
-                                    ).toLocaleDateString()
-
-                                }
-
-                            </p>
-
-                        </div>
+                        </p>
 
                     </div>
 
                 </div>
 
-                <div className="grid grid-cols-3 gap-6 mt-10">
+            </div>
 
-                    <div className="glass p-6 rounded-xl">
+            {/* Stats Cards */}
 
-                        <h2 className="text-cyan-400">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5 mb-10">
 
-                            Total Runs
+                <div className="glass p-5 rounded-2xl text-center hover:border-[#5865F2]/45 transition duration-200">
 
-                        </h2>
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
 
-                        <p className="text-5xl font-bold mt-3">
+                        Total Runs
 
-                            {stats.totalRuns}
+                    </span>
 
-                        </p>
-
-                    </div>
-
-                    <div className="glass p-6 rounded-xl">
-
-                        <h2 className="text-green-400">
-
-                            Approved
-
-                        </h2>
-
-                        <p className="text-5xl font-bold mt-3">
-
-                            {stats.approvedRuns}
-
-                        </p>
-
-                    </div>
-
-                    <div className="glass p-6 rounded-xl">
-
-                        <h2 className="text-yellow-400">
-
-                            Pending
-
-                        </h2>
-
-                        <p className="text-5xl font-bold mt-3">
-
-                            {stats.pendingRuns}
-
-                        </p>
-
-                    </div>
-
-                    <div className="glass p-6 rounded-xl">
-
-                        <h2 className="text-red-400">
-
-                            Rejected
-
-                        </h2>
-
-                        <p className="text-5xl font-bold mt-3">
-
-                            {stats.rejectedRuns}
-
-                        </p>
-
-                    </div>
-
-                    <div className="glass p-6 rounded-xl">
-
-                        <h2 className="text-cyan-400">
-
-                            Comments
-
-                        </h2>
-
-                        <p className="text-5xl font-bold mt-3">
-
-                            {stats.totalComments}
-
-                        </p>
-
-                    </div>
-
-                    <div className="glass p-6 rounded-xl">
-
-                        <h2 className="text-cyan-400">
-
-                            Best Run
-
-                        </h2>
-
-                        {
-
-                            stats.bestRun ?
-
-                            (
-
-                                <div>
-
-                                    <p className="mt-3">
-
-                                        {
-
-                                            stats.bestRun.game.title
-
-                                        }
-
-                                    </p>
-
-                                    <p>
-
-                                        {
-
-                                            stats.bestRun.category.name
-
-                                        }
-
-                                    </p>
-
-                                    <p className="text-3xl font-bold mt-3">
-
-                                        {
-
-                                            stats.bestRun.time_seconds
-
-                                        } s
-
-                                    </p>
-
-                                </div>
-
-                            )
-
-                            :
-
-                            (
-
-                                <p className="mt-3">
-
-                                    No approved run.
-
-                                </p>
-
-                            )
-
-                        }
-
-                    </div>
+                    <p className="text-4xl font-extrabold text-[#5865F2]">{stats.totalRuns}</p>
 
                 </div>
 
-                                <div className="glass p-8 rounded-xl mt-10">
+                <div className="glass p-5 rounded-2xl text-center hover:border-emerald-500/40 transition duration-200">
 
-                    <h2 className="text-3xl font-bold text-cyan-400 mb-8">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
 
-                        Run History
+                        Approved
 
-                    </h2>
+                    </span>
 
-                    <div className="overflow-x-auto">
+                    <p className="text-4xl font-extrabold text-emerald-400">{stats.approvedRuns}</p>
 
-                        <table className="w-full">
+                </div>
 
-                            <thead>
+                <div className="glass p-5 rounded-2xl text-center hover:border-yellow-500/40 transition duration-200">
 
-                                <tr className="border-b border-cyan-500">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
 
-                                    <th className="py-4">
+                        Pending
 
-                                        Game
+                    </span>
 
-                                    </th>
+                    <p className="text-4xl font-extrabold text-yellow-400">{stats.pendingRuns}</p>
 
-                                    <th>
+                </div>
 
-                                        Category
+                <div className="glass p-5 rounded-2xl text-center hover:border-red-500/40 transition duration-200">
 
-                                    </th>
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
 
-                                    <th>
+                        Rejected
 
-                                        Time
+                    </span>
 
-                                    </th>
+                    <p className="text-4xl font-extrabold text-red-400">{stats.rejectedRuns}</p>
 
-                                    <th>
+                </div>
 
-                                        Status
+                <div className="glass p-5 rounded-2xl text-center hover:border-purple-500/40 transition duration-200">
 
-                                    </th>
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
 
-                                    <th>
+                        Comments
 
-                                        Submitted
+                    </span>
 
-                                    </th>
+                    <p className="text-4xl font-extrabold text-purple-400">{stats.totalComments}</p>
 
-                                    <th>
+                </div>
 
-                                        Action
+                <div className="glass p-5 rounded-2xl text-center hover:border-pink-500/40 transition duration-200">
 
-                                    </th>
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">
+
+                        Best Record
+
+                    </span>
+
+                    {stats.bestRun ? (
+
+                        <div>
+
+                            <p className="text-xs font-medium text-slate-300 truncate mt-1">
+
+                                {stats.bestRun.game.title}
+
+                            </p>
+
+                            <p className="text-2xl font-black text-pink-400 mt-1">
+
+                                {stats.bestRun.time_seconds}s
+
+                            </p>
+
+                        </div>
+
+                    ) : (
+
+                        <p className="text-sm font-semibold text-slate-500 mt-2">None</p>
+
+                    )}
+
+                </div>
+
+            </div>
+
+            {/* Run History */}
+
+            <div className="glass p-6 rounded-3xl overflow-hidden mb-10">
+
+                <h2 className="text-2xl font-bold text-white mb-6">
+
+                    Speedrun History
+
+                </h2>
+
+                <div className="overflow-x-auto">
+
+                    <table className="w-full">
+
+                        <thead>
+
+                            <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-xs">
+
+                                <th className="py-4 text-left pl-4">Game</th>
+
+                                <th className="text-left">Category</th>
+
+                                <th className="text-left">Time</th>
+
+                                <th className="text-left">Status</th>
+
+                                <th className="text-left">Submitted Date</th>
+
+                                <th className="text-right pr-4">Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {profile.history.length === 0 ? (
+
+                                <tr>
+
+                                    <td colSpan="6" className="py-12 text-center text-slate-500">
+
+                                        You have not submitted any runs yet.
+
+                                    </td>
 
                                 </tr>
 
-                            </thead>
+                            ) : (
 
-                            <tbody>
+                                profile.history.map((run) => (
 
-                                {
+                                    <tr
 
-                                    profile.history.length === 0 ?
+                                        key={run.run_id}
 
-                                    (
+                                        className="border-b border-slate-800/50 hover:bg-[#313338]/50"
 
-                                        <tr>
+                                    >
 
-                                            <td
+                                        <td className="py-4 font-semibold text-white pl-4">
 
-                                                colSpan="6"
+                                            {run.game.title}
 
-                                                className="py-10 text-center text-gray-400"
+                                        </td>
+
+                                        <td className="text-slate-300">{run.category.name}</td>
+
+                                        <td className="font-mono text-[#8EA1FF] font-semibold">
+
+                                            {run.time_seconds}s
+
+                                        </td>
+
+                                        <td>
+
+                                            <Badge
+
+                                                color={
+
+                                                    run.status === "APPROVED"
+
+                                                        ? "success"
+
+                                                        : run.status === "PENDING"
+
+                                                        ? "warning"
+
+                                                        : "danger"
+
+                                                }
 
                                             >
 
-                                                No runs submitted.
+                                                {run.status}
 
-                                            </td>
+                                            </Badge>
 
-                                        </tr>
+                                        </td>
 
-                                    )
+                                        <td className="text-slate-400">
 
-                                    :
+                                            {new Date(run.created_at).toLocaleDateString()}
 
-                                    (
+                                        </td>
 
-                                        profile.history.map(run=>(
+                                        <td className="text-right pr-4">
 
-                                            <tr
+                                            <Link
 
-                                                key={run.run_id}
+                                                to={`/runs/${run.run_id}`}
 
-                                                className="border-b border-gray-700"
+                                                className="secondary-btn inline-block py-2 px-4 text-sm font-semibold hover:border-[#5865F2]/40"
 
                                             >
 
-                                                <td className="py-4">
+                                                View Detail
 
-                                                    {run.game.title}
+                                            </Link>
 
-                                                </td>
+                                        </td>
 
-                                                <td>
+                                    </tr>
 
-                                                    {run.category.name}
+                                ))
 
-                                                </td>
+                            )}
 
-                                                <td>
+                        </tbody>
 
-                                                    {run.time_seconds} sec
-
-                                                </td>
-
-                                                <td>
-
-                                                    <span
-
-                                                        className={`px-3 py-1 rounded-lg font-bold
-
-                                                        ${
-
-                                                            run.status==="APPROVED"
-
-                                                            ?
-
-                                                            "bg-green-600"
-
-                                                            :
-
-                                                            run.status==="PENDING"
-
-                                                            ?
-
-                                                            "bg-yellow-500 text-black"
-
-                                                            :
-
-                                                            "bg-red-600"
-
-                                                        }
-
-                                                        `}
-
-                                                    >
-
-                                                        {run.status}
-
-                                                    </span>
-
-                                                </td>
-
-                                                <td>
-
-                                                    {
-
-                                                        new Date(
-
-                                                            run.created_at
-
-                                                        ).toLocaleDateString()
-
-                                                    }
-
-                                                </td>
-
-                                                <td>
-
-                                                    <Link
-
-                                                        to={`/runs/${run.run_id}`}
-
-                                                        className="bg-cyan-500 hover:bg-cyan-400 px-4 py-2 rounded-lg text-black font-semibold"
-
-                                                    >
-
-                                                        View Detail
-
-                                                    </Link>
-
-                                                </td>
-
-                                            </tr>
-
-                                        ))
-
-                                    )
-
-                                }
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
+                    </table>
 
                 </div>
 

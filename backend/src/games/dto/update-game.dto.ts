@@ -1,11 +1,18 @@
-import { IsOptional, IsString } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class UpdateGameDto {
+
   @IsOptional()
   @IsString()
+  @MinLength(2)
   title?: string;
 
   @IsOptional()
   @IsString()
   description?: string;
+
 }

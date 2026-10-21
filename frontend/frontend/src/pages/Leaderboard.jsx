@@ -1,20 +1,36 @@
 import { useEffect, useState } from "react";
 
+import { Link } from "react-router-dom";
+
 import Layout from "../components/Layout";
 
+import PageHeader from "../components/ui/PageHeader";
+
 import { getGames } from "../services/games";
+
 import { getCategoriesByGame } from "../services/categories";
+
 import { getLeaderboard } from "../services/runs";
-import { Link } from "react-router-dom";
+
+import LeaderboardCard from "../components/LeaderboardCard";
+
+import Loading from "../components/ui/Loading";
+
+import EmptyState from "../components/ui/EmptyState";
 
 export default function Leaderboard() {
 
     const [games, setGames] = useState([]);
+
     const [categories, setCategories] = useState([]);
+
     const [leaderboard, setLeaderboard] = useState([]);
 
     const [gameId, setGameId] = useState("");
+
     const [categoryId, setCategoryId] = useState("");
+
+    const [loading,setLoading]=useState(false);
 
     useEffect(() => {
 
@@ -30,9 +46,7 @@ export default function Leaderboard() {
 
             setGames(response.data);
 
-        }
-
-        catch(err){
+        } catch (err) {
 
             console.log(err);
 
@@ -40,7 +54,7 @@ export default function Leaderboard() {
 
     }
 
-    async function selectGame(id){
+    async function selectGame(id) {
 
         setGameId(id);
 
@@ -48,281 +62,267 @@ export default function Leaderboard() {
 
         setLeaderboard([]);
 
-        const response =
+        if (!id) {
 
-        await getCategoriesByGame(id);
+            setCategories([]);
 
-        setCategories(response.data);
+            return;
+
+        }
+
+        try {
+
+            const response = await getCategoriesByGame(id);
+
+            setCategories(response.data);
+
+        } catch (err) {
+
+            console.log(err);
+
+        }
 
     }
 
     async function selectCategory(id){
 
-        setCategoryId(id);
+setCategoryId(id);
 
-        const response =
+try{
 
-        await getLeaderboard(
+setLoading(true);
 
-            gameId,
+const response=
 
-            id,
+await getLeaderboard(
 
-        );
+gameId,
 
-        setLeaderboard(response.data);
+id
 
-    }
+);
 
-    return(
+setLeaderboard(response.data);
+
+}
+
+finally{
+
+setLoading(false);
+
+}
+
+}
+
+    return (
 
         <Layout>
 
-            <h1
+            <PageHeader
 
-                className="text-5xl font-bold text-cyan-400"
+                title="Leaderboards"
 
-            >
+                subtitle="Compare speeds, view records, and watch runs from across the world."
 
-                Leaderboard
+            />
 
-            </h1>
+            {/* SELECTION GRID */}
 
-            <div
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
 
-                className="grid grid-cols-2 gap-6 mt-10"
+                <div className="flex flex-col gap-2">
 
-            >
+                    <label className="text-sm font-semibold text-slate-300">Select Game</label>
 
-                <select
+                    <select
 
-                    className="input"
+                        className="input"
 
-                    value={gameId}
+                        value={gameId}
 
-                    onChange={(e)=>
+                        onChange={(e) => selectGame(e.target.value)}
 
-                        selectGame(
+                    >
 
-                            e.target.value
+                        <option value="">Select Game</option>
 
-                        )
+                        {games.map((game) => (
 
-                    }
-
-                >
-
-                    <option value="">
-
-                        Select Game
-
-                    </option>
-
-                    {
-
-                        games.map(game=>(
-
-                            <option
-
-                                key={game.game_id}
-
-                                value={game.game_id}
-
-                            >
+                            <option key={game.game_id} value={game.game_id}>
 
                                 {game.title}
 
                             </option>
 
-                        ))
+                        ))}
 
-                    }
+                    </select>
 
-                </select>
+                </div>
 
-                <select
+                <div className="flex flex-col gap-2">
 
-                    className="input"
+                    <label className="text-sm font-semibold text-slate-300">Select Category</label>
 
-                    value={categoryId}
+                    <select
 
-                    onChange={(e)=>
+                        className="input"
 
-                        selectCategory(
+                        value={categoryId}
 
-                            e.target.value
+                        onChange={(e) => selectCategory(e.target.value)}
 
-                        )
-
-                    }
-
-                >
-
-                    <option value="">
-
-                        Select Category
-
-                    </option>
-
-                    {
-
-                        categories.map(category=>(
-
-                            <option
-
-                                key={category.category_id}
-
-                                value={category.category_id}
-
-                            >
-
-                                {category.name}
-
-                            </option>
-
-                        ))
-
-                    }
-
-                </select>
-
-            </div>
-
-            <table
-
-                className="w-full mt-10"
-
-            >
-
-                <thead>
-
-                    <tr
-
-                        className="border-b border-cyan-500"
+                        disabled={!gameId}
 
                     >
 
-                        <th className="py-3">
+                        <option value="">Select Category</option>
 
-                            Rank
+                        {categories.map((cat) => (
 
-                        </th>
+                            <option key={cat.category_id} value={cat.category_id}>
 
-                        <th>
+                                {cat.name}
 
-                            Player
+                            </option>
 
-                        </th>
+                        ))}
 
-                        <th>
+                    </select>
 
-                            Time
+                </div>
 
-                        </th>
+            </div>
 
-                        <th>
+            {/* TABLE */}
 
-                            Video
+            <div className="glass p-6 rounded-3xl overflow-x-auto">
 
-                        </th>
+                <table className="w-full">
 
-                    </tr>
+                    <thead>
 
-                </thead>
+                        <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-xs">
 
-                <tbody>
+                            <th className="py-4 text-left pl-4">Rank</th>
 
-                    {
+                            <th className="text-left">Player</th>
 
-                        leaderboard.map(
+                            <th className="text-left">Time</th>
 
-                            (run,index)=>(
+                            <th className="text-left">Platform</th>
+
+                            <th className="text-left">Country</th>
+
+                            <th className="text-right pr-4">Link</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {leaderboard.length > 0 ? (
+
+                            leaderboard.map((run, index) => (
 
                                 <tr
 
                                     key={run.run_id}
 
-                                    className="border-b border-gray-700"
+                                    className="border-b border-slate-800/50 hover:bg-[#313338]/50"
 
                                 >
 
-                                    <td>
+                                    <td className="py-5 font-bold text-white pl-4 text-lg">
 
-                                        #{index+1}
-
-                                    </td>
-
-                                    <td>
-
-                                        {
-
-                                            run.user?.username ||
-
-                                            run.user?.email ||
-
-                                            "Unknown"
-
-                                        }
+                                        {index === 0 ? "🥇 1" : index === 1 ? "🥈 2" : index === 2 ? "🥉 3" : `#${index + 1}`}
 
                                     </td>
 
-                                    <td>
+                                    <td className="font-semibold text-slate-200">
 
-                                        {
-
-                                            run.formattedTime
-
-                                        }
+                                        {run.user?.username || "Anonymous"}
 
                                     </td>
 
-                                    <td>
+                                    <td className="font-mono text-[#8EA1FF] font-semibold">
 
-<div className="flex gap-4">
+                                        {run.formattedTime}
 
-<a
+                                    </td>
 
-href={run.video_url}
+                                    <td className="text-slate-300">{run.platform}</td>
 
-target="_blank"
+                                    <td className="text-slate-400">🏁 {run.user?.country || "Global"}</td>
 
-rel="noreferrer"
+                                    <td className="text-right pr-4">
 
-className="text-cyan-400"
+                                        <div className="flex justify-end gap-4 text-sm">
 
->
+                                            {run.video_url && (
 
-Watch
+                                                <a
 
-</a>
+                                                    href={run.video_url}
 
-<Link
+                                                    target="_blank"
 
-to={`/runs/${run.run_id}`}
+                                                    rel="noreferrer"
 
-className="text-pink-400"
+                                                    className="text-[#5865F2] hover:underline font-semibold"
 
->
+                                                >
 
-Details
+                                                    Watch
 
-</Link>
+                                                </a>
 
-</div>
+                                            )}
 
-</td>
+                                            <Link
+
+                                                to={`/runs/${run.run_id}`}
+
+                                                className="text-pink-400 hover:underline font-semibold"
+
+                                            >
+
+                                                Details
+
+                                            </Link>
+
+                                        </div>
+
+                                    </td>
 
                                 </tr>
 
-                            )
+                            ))
 
-                        )
+                        ) : (
 
-                    }
+                            <tr>
 
-                </tbody>
+                                <td colSpan="6" className="py-12 text-center text-slate-400">
 
-            </table>
+                                    {gameId && categoryId
+
+                                        ? "No runs found for this category yet. Be the first to submit!"
+
+                                        : "Select a game and category to display the leaderboard."}
+
+                                </td>
+
+                            </tr>
+
+                        )}
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </Layout>
 

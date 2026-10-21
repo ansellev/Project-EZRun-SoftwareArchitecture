@@ -1,171 +1,372 @@
 import { NavLink } from "react-router-dom";
 
 import {
-
     FaHome,
-
     FaGamepad,
-
     FaLayerGroup,
-
     FaTrophy,
-
     FaUser,
-
     FaUpload,
-
     FaTools,
-
+    FaChevronRight,
+    FaChartLine,
 } from "react-icons/fa";
 
 import {
-
-    isGuest,
-
     isAdmin,
-
+    isGuest,
 } from "../utils/auth";
 
-export default function Sidebar() {
+function Sidebar() {
 
     const menus = [];
 
-    if (!isGuest()) {
-
-        menus.push({
-
-            title: "Dashboard",
-
-            path: "/dashboard",
-
-            icon: <FaHome />,
-
-        });
-
-    }
+    // ==========================
+    // MAIN MENU
+    // ==========================
 
     menus.push({
+        title: "Dashboard",
+        path: "/dashboard",
+        icon: <FaHome />,
+        guest: false,
+    });
 
+    menus.push({
         title: "Games",
-
         path: "/games",
-
         icon: <FaGamepad />,
-
+        guest: true,
     });
 
     menus.push({
-
         title: "Categories",
-
         path: "/categories",
-
         icon: <FaLayerGroup />,
-
+        guest: true,
     });
-
-    if (!isGuest()) {
-
-        menus.push({
-
-            title: "Submit Run",
-
-            path: "/submit-run",
-
-            icon: <FaUpload />,
-
-        });
-
-    }
 
     menus.push({
-
         title: "Leaderboard",
-
         path: "/leaderboard",
-
-        icon: <FaTrophy />,
-
+        icon: <FaChartLine />,
+        guest: true,
     });
 
-    if (!isGuest()) {
+    menus.push({
+        title: "Submit Run",
+        path: "/submit-run",
+        icon: <FaUpload />,
+        guest: false,
+    });
 
-        menus.push({
-
-            title: "Profile",
-
-            path: "/profile",
-
-            icon: <FaUser />,
-
-        });
-
-    }
-
-    if (isAdmin()) {
-
-        menus.push({
-
-            title: "Admin",
-
-            path: "/admin",
-
-            icon: <FaTools />,
-
-        });
-
-    }
+    menus.push({
+        title: "Profile",
+        path: "/profile",
+        icon: <FaUser />,
+        guest: false,
+    });
 
     return (
 
-        <div className="w-64 bg-[#111827] border-r border-cyan-500 min-h-screen">
+        <aside
+            className="
+            w-72
+            bg-[#1E1F22]
+            border-r
+            border-slate-800
+            flex
+            flex-col
+            justify-between">
 
-            <div className="p-8">
+            {/* ========================== */}
+            {/* TOP */}
+            {/* ========================== */}
 
-                <h2 className="text-cyan-400 text-2xl font-bold">
+            <div>
 
-                    Navigation
+                <div
+                    className="px-8 py-8">
 
-                </h2>
+                    <p
+                        className="
+                        text-xs
+                        uppercase
+                        tracking-[4px]
+                        text-slate-500
+                        mb-2">
 
-            </div>
+                        Navigation
 
-            {menus.map((menu) => (
+                    </p>
 
-                <NavLink
+                    <h2
+                        className="
+                        text-2xl
+                        font-bold
+                        text-[#5865F2]">
 
-                    key={menu.path}
+                        Main Menu
 
-                    to={menu.path}
+                    </h2>
 
-                    className={({ isActive }) =>
+                </div>
 
-                        `flex items-center gap-4 px-8 py-4 transition
+                {/* MENU */}
 
-                        ${
+                <div
+                    className="px-4 space-y-2">
 
-                            isActive
+                    {
 
-                                ? "bg-cyan-600"
+                        menus.map(menu => {
 
-                                : "hover:bg-[#1f2937]"
+                            if (
+                                isGuest() &&
+                                !menu.guest
+                            ) return null;
 
-                        }`
+                            return (
+
+                                <NavLink
+
+                                    key={menu.path}
+
+                                    to={menu.path}
+
+                                    className={
+
+                                        ({ isActive }) =>
+
+                                            `
+
+                                            flex
+
+                                            items-center
+
+                                            justify-between
+
+                                            rounded-2xl
+
+                                            px-5
+
+                                            py-4
+
+                                            transition-all
+
+                                            duration-300
+
+                                            ${
+
+                                                isActive
+
+                                                ?
+
+                                                "bg-[#5865F2] text-white shadow-lg shadow-[#5865F2]/20"
+
+                                                :
+
+                                                "hover:bg-[#2B2D31] text-slate-300"
+
+                                            }
+
+                                            `
+
+                                    }
+
+                                >
+
+                                    <div
+                                        className="flex items-center gap-4">
+
+                                        <span
+                                            className="text-xl">
+
+                                            {menu.icon}
+
+                                        </span>
+
+                                        <span
+                                            className="font-medium">
+
+                                            {menu.title}
+
+                                        </span>
+
+                                    </div>
+
+                                    <FaChevronRight />
+
+                                </NavLink>
+
+                            );
+
+                        })
 
                     }
 
-                >
+                </div>
 
-                    {menu.icon}
+                {/* ========================== */}
+                {/* ADMIN */}
+                {/* ========================== */}
 
-                    <span>{menu.title}</span>
+                {
 
-                </NavLink>
+                    isAdmin()
 
-            ))}
+                    &&
 
-        </div>
+                    <>
+
+                        <div
+                            className="
+                            border-t
+                            border-slate-800
+                            my-8">
+
+                        </div>
+
+                        <div
+                            className="px-8">
+
+                            <p
+                                className="
+                                text-xs
+                                uppercase
+                                tracking-[4px]
+                                text-slate-500
+                                mb-4">
+
+                                Administration
+
+                            </p>
+
+                        </div>
+
+                        <div
+                            className="px-4">
+
+                            <NavLink
+
+                                to="/admin"
+
+                                className={
+
+                                    ({ isActive }) =>
+
+                                        `
+
+                                        flex
+
+                                        justify-between
+
+                                        items-center
+
+                                        rounded-2xl
+
+                                        px-5
+
+                                        py-4
+
+                                        transition-all
+
+                                        duration-300
+
+                                        ${
+
+                                            isActive
+
+                                            ?
+
+                                            "bg-red-500 text-white shadow-lg"
+
+                                            :
+
+                                            "hover:bg-slate-800"
+
+                                        }
+
+                                        `
+
+                                }
+
+                            >
+
+                                <div
+                                    className="flex items-center gap-4">
+
+                                    <FaTools />
+
+                                    Admin Panel
+
+                                </div>
+
+                                <FaChevronRight />
+
+                            </NavLink>
+
+                        </div>
+
+                    </>
+
+                }
+
+            </div>
+
+            {/* ========================== */}
+            {/* FOOTER */}
+            {/* ========================== */}
+
+            <div
+                className="
+                border-t
+                border-slate-800
+                p-6">
+
+                <div
+                    className="
+                    glass
+                    p-5
+                    text-center">
+
+                    <h3
+                        className="
+                        text-[#5865F2]
+                        font-bold">
+
+                        EZRUN
+
+                    </h3>
+
+                    <p
+                        className="
+                        text-sm
+                        text-slate-400
+                        mt-2">
+
+                        Speedrun Management Platform
+
+                    </p>
+
+                    <div
+                        className="
+                        mt-4
+                        text-xs
+                        text-slate-500">
+
+                        Version 1.0.0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </aside>
 
     );
 
 }
+
+export default Sidebar;

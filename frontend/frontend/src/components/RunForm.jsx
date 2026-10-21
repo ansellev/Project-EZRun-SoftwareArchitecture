@@ -1,15 +1,10 @@
-import {
-    useState,
-    useEffect,
-} from "react";
+import { useState, useEffect } from "react";
 
-import {
-    getGames,
-} from "../services/games";
+import { getGames } from "../services/games";
 
-import {
-    getCategoriesByGame,
-} from "../services/categories";
+import { getCategoriesByGame } from "../services/categories";
+
+import Button from "./ui/Button";
 
 export default function RunForm({
 
@@ -51,9 +46,7 @@ export default function RunForm({
 
             setGames(response.data);
 
-        }
-
-        catch (err) {
+        } catch (err) {
 
             console.log(err);
 
@@ -69,9 +62,7 @@ export default function RunForm({
 
             setCategories(response.data);
 
-        }
-
-        catch (err) {
+        } catch (err) {
 
             console.log(err);
 
@@ -81,13 +72,7 @@ export default function RunForm({
 
     function handleChange(e) {
 
-        const {
-
-            name,
-
-            value,
-
-        } = e.target;
+        const { name, value } = e.target;
 
         setForm({
 
@@ -99,7 +84,7 @@ export default function RunForm({
 
         if (name === "game_id") {
 
-            setForm(prev => ({
+            setForm((prev) => ({
 
                 ...prev,
 
@@ -163,239 +148,207 @@ export default function RunForm({
 
     return (
 
-        <form
+        <form onSubmit={submit} className="space-y-6">
 
-            onSubmit={submit}
+            <div>
 
-            className="glass p-8 rounded-xl mt-8"
+                <label className="block mb-2 text-sm font-semibold text-slate-300">
 
-        >
+                    Game
 
-            <h2
+                </label>
 
-                className="text-4xl text-cyan-400 mb-8"
+                <select
 
-            >
+                    name="game_id"
 
-                Submit Speedrun
+                    value={form.game_id}
 
-            </h2>
+                    onChange={handleChange}
 
-            <select
+                    className="input"
 
-                name="game_id"
+                    required
 
-                value={form.game_id}
+                >
 
-                onChange={handleChange}
+                    <option value="">Select Game</option>
 
-                className="input mb-5"
+                    {games.map((game) => (
 
-                required
-
-            >
-
-                <option value="">
-
-                    Select Game
-
-                </option>
-
-                {
-
-                    games.map(game => (
-
-                        <option
-
-                            key={game.game_id}
-
-                            value={game.game_id}
-
-                        >
+                        <option key={game.game_id} value={game.game_id}>
 
                             {game.title}
 
                         </option>
 
-                    ))
+                    ))}
 
-                }
+                </select>
 
-            </select>
+            </div>
 
-            <select
+            <div>
 
-                name="category_id"
+                <label className="block mb-2 text-sm font-semibold text-slate-300">
 
-                value={form.category_id}
+                    Category
 
-                onChange={handleChange}
+                </label>
 
-                className="input mb-6"
+                <select
 
-                required
+                    name="category_id"
 
-            >
+                    value={form.category_id}
 
-                <option value="">
+                    onChange={handleChange}
 
-                    Select Category
+                    className="input"
 
-                </option>
+                    required
 
-                {
+                    disabled={!form.game_id}
 
-                    categories.map(category => (
+                >
 
-                        <option
+                    <option value="">Select Category</option>
 
-                            key={category.category_id}
+                    {categories.map((category) => (
 
-                            value={category.category_id}
-
-                        >
+                        <option key={category.category_id} value={category.category_id}>
 
                             {category.name}
 
                         </option>
 
-                    ))
+                    ))}
 
-                }
+                </select>
 
-            </select>
+            </div>
 
-            <label className="block mb-3 text-cyan-400 font-semibold">
+            <div>
 
-                Run Time
+                <label className="block mb-2 text-sm font-semibold text-slate-300">
 
-            </label>
+                    Run Duration
 
-            <div className="grid grid-cols-3 gap-5 mb-6">
+                </label>
 
-                <div>
+                <div className="grid grid-cols-3 gap-4">
 
-                    <label className="block mb-2">
+                    <div>
 
-                        Hours
+                        <span className="text-xs text-slate-400 block mb-1">Hours</span>
 
-                    </label>
+                        <input
 
-                    <input
+                            type="number"
 
-                        type="number"
+                            min="0"
 
-                        min="0"
+                            value={hours}
 
-                        value={hours}
+                            onChange={(e) => setHours(e.target.value)}
 
-                        onChange={(e) =>
+                            className="input"
 
-                            setHours(e.target.value)
+                            required
 
-                        }
+                        />
 
-                        className="input"
+                    </div>
 
-                        required
+                    <div>
 
-                    />
+                        <span className="text-xs text-slate-400 block mb-1">Minutes</span>
 
-                </div>
+                        <input
 
-                <div>
+                            type="number"
 
-                    <label className="block mb-2">
+                            min="0"
 
-                        Minutes
+                            max="59"
 
-                    </label>
+                            value={minutes}
 
-                    <input
+                            onChange={(e) => setMinutes(e.target.value)}
 
-                        type="number"
+                            className="input"
 
-                        min="0"
+                            required
 
-                        max="59"
+                        />
 
-                        value={minutes}
+                    </div>
 
-                        onChange={(e) =>
+                    <div>
 
-                            setMinutes(e.target.value)
+                        <span className="text-xs text-slate-400 block mb-1">Seconds</span>
 
-                        }
+                        <input
 
-                        className="input"
+                            type="number"
 
-                        required
+                            min="0"
 
-                    />
+                            max="59"
 
-                </div>
+                            value={seconds}
 
-                <div>
+                            onChange={(e) => setSeconds(e.target.value)}
 
-                    <label className="block mb-2">
+                            className="input"
 
-                        Seconds
+                            required
 
-                    </label>
+                        />
 
-                    <input
-
-                        type="number"
-
-                        min="0"
-
-                        max="59"
-
-                        value={seconds}
-
-                        onChange={(e) =>
-
-                            setSeconds(e.target.value)
-
-                        }
-
-                        className="input"
-
-                        required
-
-                    />
+                    </div>
 
                 </div>
 
             </div>
 
-            <input
+            <div>
 
-                type="text"
+                <label className="block mb-2 text-sm font-semibold text-slate-300">
 
-                name="video_url"
+                    YouTube Video Proof URL
 
-                placeholder="YouTube Video URL"
+                </label>
 
-                className="input mb-6"
+                <input
 
-                value={form.video_url}
+                    type="text"
 
-                onChange={handleChange}
+                    name="video_url"
 
-                required
+                    placeholder="https://www.youtube.com/watch?v=..."
 
-            />
+                    className="input"
 
-            <button
+                    value={form.video_url}
 
-                className="neon-btn w-full py-3 rounded-xl"
+                    onChange={handleChange}
 
-            >
+                    required
 
-                Submit Run
+                />
 
-            </button>
+            </div>
+
+            <div className="pt-4">
+
+                <Button type="submit" className="w-full py-4 text-base">
+
+                    Submit Speedrun Record
+
+                </Button>
+
+            </div>
 
         </form>
 

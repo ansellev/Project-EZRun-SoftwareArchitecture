@@ -1,18 +1,20 @@
 import { useEffect, useState } from "react";
 
+import { Link } from "react-router-dom";
+
 import Layout from "../components/Layout";
 
-import {
-    getAdminRuns,
-    approveRun,
-    rejectRun,
-} from "../services/runs";
+import PageHeader from "../components/ui/PageHeader";
+
+import Button from "../components/ui/Button";
+
+import Badge from "../components/ui/Badge";
 
 import { getGames } from "../services/games";
 
 import { getCategoriesByGame } from "../services/categories";
 
-import { Link } from "react-router-dom";
+import { getAdminRuns, approveRun, rejectRun } from "../services/runs";
 
 export default function Admin() {
 
@@ -22,25 +24,19 @@ export default function Admin() {
 
     const [categories, setCategories] = useState([]);
 
-    const [status, setStatus] = useState("PENDING");
-
     const [gameId, setGameId] = useState("");
 
     const [categoryId, setCategoryId] = useState("");
 
-    const [loading, setLoading] = useState(true);
+    const [status, setStatus] = useState("PENDING");
 
     useEffect(() => {
 
         loadGames();
 
-    }, []);
-
-    useEffect(() => {
-
         loadRuns();
 
-    }, [status, gameId, categoryId]);
+    }, [gameId, categoryId, status]);
 
     async function loadGames() {
 
@@ -50,9 +46,7 @@ export default function Admin() {
 
             setGames(response.data);
 
-        }
-
-        catch(err){
+        } catch (err) {
 
             console.log(err);
 
@@ -60,25 +54,23 @@ export default function Admin() {
 
     }
 
-    async function loadCategories(id){
+    async function loadCategories(gId) {
 
-        try{
+        if (!gId) {
 
-            if(!id){
+            setCategories([]);
 
-                setCategories([]);
+            return;
 
-                return;
+        }
 
-            }
+        try {
 
-            const response = await getCategoriesByGame(id);
+            const response = await getCategoriesByGame(gId);
 
             setCategories(response.data);
 
-        }
-
-        catch(err){
+        } catch (err) {
 
             console.log(err);
 
@@ -86,81 +78,75 @@ export default function Admin() {
 
     }
 
-    async function loadRuns(){
+    async function loadRuns() {
 
-        try{
+        try {
 
-            setLoading(true);
+            const response = await getAdminRuns({
 
-            const response = await getAdminRuns(
+                game_id: gameId || undefined,
 
-                status,
+                category_id: categoryId || undefined,
 
-                gameId,
+                status: status || undefined,
 
-                categoryId,
-
-            );
+            });
 
             setRuns(response.data);
 
-        }
-
-        catch(err){
+        } catch (err) {
 
             console.log(err);
 
         }
 
-        finally{
+    }
 
-            setLoading(false);
+    async function approve(id) {
+
+        if (confirm("Approve this run?")) {
+
+            try {
+
+                await approveRun(id);
+
+                alert("Run Approved successfully!");
+
+                loadRuns();
+
+            } catch (err) {
+
+                alert(err.response?.data?.message || "Failed to approve run");
+
+            }
 
         }
 
     }
 
-    async function approve(id){
+    async function reject(id) {
 
-        try{
+        if (confirm("Reject this run?")) {
 
-            await approveRun(id);
+            try {
 
-            loadRuns();
+                await rejectRun(id);
 
-        }
+                alert("Run Rejected successfully!");
 
-        catch(err){
+                loadRuns();
 
-            console.log(err);
+            } catch (err) {
 
-            alert("Unable to approve run.");
+                alert(err.response?.data?.message || "Failed to reject run");
 
-        }
-
-    }
-
-    async function reject(id){
-
-        try{
-
-            await rejectRun(id);
-
-            loadRuns();
-
-        }
-
-        catch(err){
-
-            console.log(err);
-
-            alert("Unable to reject run.");
+            }
 
         }
 
     }
 
-    function changeGame(id){
+    function changeGame(id) {
 
         setGameId(id);
 
@@ -170,412 +156,301 @@ export default function Admin() {
 
     }
 
-    return(
+    return (
 
         <Layout>
 
-            <div className="flex justify-between items-center">
+            <PageHeader
 
-                <h1 className="text-5xl font-bold text-cyan-400">
+                title="Admin Panel"
 
-                    Admin Panel
+                subtitle="Review and moderate submitted speedruns to maintain leaderboard integrity."
 
-                </h1>
+            />
 
-            </div>
+            {/* Filter Section */}
 
-            <div className="glass p-6 rounded-xl mt-10">
+            <div className="glass p-6 rounded-3xl mb-8">
 
-                <div className="grid grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-                    <select
+                    <div className="flex flex-col gap-2">
 
-                        className="input"
+                        <label className="text-sm font-semibold text-slate-300">Status</label>
 
-                        value={status}
+                        <select
 
-                        onChange={(e)=>
+                            className="input"
 
-                            setStatus(e.target.value)
+                            value={status}
 
-                        }
+                            onChange={(e) => setStatus(e.target.value)}
 
-                    >
+                        >
 
-                        <option value="PENDING">
+                            <option value="PENDING">Pending</option>
 
-                            Pending
+                            <option value="APPROVED">Approved</option>
 
-                        </option>
+                            <option value="REJECTED">Rejected</option>
 
-                        <option value="APPROVED">
+                        </select>
 
-                            Approved
+                    </div>
 
-                        </option>
+                    <div className="flex flex-col gap-2">
 
-                        <option value="REJECTED">
+                        <label className="text-sm font-semibold text-slate-300">Game</label>
 
-                            Rejected
+                        <select
 
-                        </option>
+                            className="input"
 
-                    </select>
+                            value={gameId}
 
-                    <select
+                            onChange={(e) => changeGame(e.target.value)}
 
-                        className="input"
+                        >
 
-                        value={gameId}
+                            <option value="">All Games</option>
 
-                        onChange={(e)=>
+                            {games.map((g) => (
 
-                            changeGame(
+                                <option key={g.game_id} value={g.game_id}>
 
-                                e.target.value
-
-                            )
-
-                        }
-
-                    >
-
-                        <option value="">
-
-                            All Games
-
-                        </option>
-
-                        {
-
-                            games.map(game=>(
-
-                                <option
-
-                                    key={game.game_id}
-
-                                    value={game.game_id}
-
-                                >
-
-                                    {game.title}
+                                    {g.title}
 
                                 </option>
 
-                            ))
+                            ))}
 
-                        }
+                        </select>
 
-                    </select>
+                    </div>
 
-                    <select
+                    <div className="flex flex-col gap-2">
 
-                        className="input"
+                        <label className="text-sm font-semibold text-slate-300">Category</label>
 
-                        value={categoryId}
+                        <select
 
-                        onChange={(e)=>
+                            className="input"
 
-                            setCategoryId(
+                            value={categoryId}
 
-                                e.target.value
+                            onChange={(e) => setCategoryId(e.target.value)}
 
-                            )
+                            disabled={!gameId}
 
-                        }
+                        >
 
-                    >
+                            <option value="">All Categories</option>
 
-                        <option value="">
+                            {categories.map((c) => (
 
-                            All Categories
+                                <option key={c.category_id} value={c.category_id}>
 
-                        </option>
-
-                        {
-
-                            categories.map(category=>(
-
-                                <option
-
-                                    key={category.category_id}
-
-                                    value={category.category_id}
-
-                                >
-
-                                    {category.name}
+                                    {c.name}
 
                                 </option>
 
-                            ))
+                            ))}
 
-                        }
+                        </select>
 
-                    </select>
+                    </div>
 
                 </div>
 
             </div>
 
-            {
+            {/* Table or Empty State */}
 
-                loading ?
+            {runs.length === 0 ? (
 
-                (
+                <div className="glass p-16 rounded-3xl text-center text-slate-400">
 
-                    <div className="glass p-10 mt-8 text-center">
+                    No submissions found matching filters.
 
-                        Loading...
+                </div>
 
-                    </div>
+            ) : (
 
-                )
+                <div className="glass p-6 rounded-3xl overflow-x-auto">
 
-                :
-                (
+                    <table className="w-full">
 
-                    <div className="overflow-x-auto mt-10">
+                        <thead>
 
-                        <table className="w-full">
+                            <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-xs">
 
-                            <thead>
+                                <th className="py-4 text-left pl-4">Player</th>
 
-                                <tr className="border-b border-cyan-500">
+                                <th className="text-left">Game</th>
 
-                                    <th className="py-4">Player</th>
+                                <th className="text-left">Category</th>
 
-                                    <th>Game</th>
+                                <th className="text-left">Time</th>
 
-                                    <th>Category</th>
+                                <th className="text-left">Status</th>
 
-                                    <th>Time</th>
+                                <th className="text-left">Video</th>
 
-                                    <th>Status</th>
+                                <th className="text-right pr-4">Actions</th>
 
-                                    <th>Video</th>
+                            </tr>
 
-                                    <th>Actions</th>
+                        </thead>
+
+                        <tbody>
+
+                            {runs.map((run) => (
+
+                                <tr
+
+                                    key={run.run_id}
+
+                                    className="border-b border-slate-800/50 hover:bg-[#313338]/50"
+
+                                >
+
+                                    <td className="py-5 font-semibold text-white pl-4">
+
+                                        {run.user?.username || "Anonymous"}
+
+                                    </td>
+
+                                    <td className="text-slate-300">{run.game.title}</td>
+
+                                    <td className="text-slate-300">{run.category.name}</td>
+
+                                    <td className="font-mono text-[#8EA1FF] font-semibold">
+
+                                        {run.formattedTime}
+
+                                    </td>
+
+                                    <td>
+
+                                        <Badge
+
+                                            color={
+
+                                                run.status === "APPROVED"
+
+                                                    ? "success"
+
+                                                    : run.status === "PENDING"
+
+                                                    ? "warning"
+
+                                                    : "danger"
+
+                                            }
+
+                                        >
+
+                                            {run.status}
+
+                                        </Badge>
+
+                                    </td>
+
+                                    <td>
+
+                                        {run.video_url ? (
+
+                                            <a
+
+                                                href={run.video_url}
+
+                                                target="_blank"
+
+                                                rel="noreferrer"
+
+                                                className="text-[#5865F2] hover:underline font-semibold"
+
+                                            >
+
+                                                Watch
+
+                                            </a>
+
+                                        ) : (
+
+                                            <span className="text-slate-500">-</span>
+
+                                        )}
+
+                                    </td>
+
+                                    <td className="text-right pr-4">
+
+                                        <div className="flex justify-end gap-2 flex-wrap">
+
+                                            <Link
+
+                                                to={`/runs/${run.run_id}`}
+
+                                                className="secondary-btn py-2 px-4 text-sm font-semibold inline-block hover:border-[#5865F2]/45"
+
+                                            >
+
+                                                Details
+
+                                            </Link>
+
+                                            {run.status === "PENDING" && (
+
+                                                <>
+
+                                                    <Button
+
+                                                        variant="success"
+
+                                                        className="py-2 px-4 text-sm font-semibold"
+
+                                                        onClick={() => approve(run.run_id)}
+
+                                                    >
+
+                                                        Approve
+
+                                                    </Button>
+
+                                                    <Button
+
+                                                        variant="danger"
+
+                                                        className="py-2 px-4 text-sm font-semibold"
+
+                                                        onClick={() => reject(run.run_id)}
+
+                                                    >
+
+                                                        Reject
+
+                                                    </Button>
+
+                                                </>
+
+                                            )}
+
+                                        </div>
+
+                                    </td>
 
                                 </tr>
 
-                            </thead>
+                            ))}
 
-                            <tbody>
+                        </tbody>
 
-                                {
+                    </table>
 
-                                    runs.length === 0 ?
+                </div>
 
-                                    (
-
-                                        <tr>
-
-                                            <td
-
-                                                colSpan="7"
-
-                                                className="py-10 text-center text-gray-400"
-
-                                            >
-
-                                                No runs found.
-
-                                            </td>
-
-                                        </tr>
-
-                                    )
-
-                                    :
-
-                                    (
-
-                                        runs.map(run=>(
-
-                                            <tr
-
-                                                key={run.run_id}
-
-                                                className="border-b border-gray-700"
-
-                                            >
-
-                                                <td className="py-4">
-
-                                                    {
-
-                                                        run.user?.username ||
-
-                                                        run.user?.email
-
-                                                    }
-
-                                                </td>
-
-                                                <td>
-
-                                                    {
-
-                                                        run.game?.title
-
-                                                    }
-
-                                                </td>
-
-                                                <td>
-
-                                                    {
-
-                                                        run.category?.name
-
-                                                    }
-
-                                                </td>
-
-                                                <td>
-
-                                                    {
-
-                                                        run.time_seconds
-
-                                                    } sec
-
-                                                </td>
-
-                                                <td>
-
-                                                    <span
-
-                                                        className={`px-3 py-1 rounded-lg font-bold
-
-                                                        ${
-
-                                                            run.status==="APPROVED"
-
-                                                            ?
-
-                                                            "bg-green-600"
-
-                                                            :
-
-                                                            run.status==="REJECTED"
-
-                                                            ?
-
-                                                            "bg-red-600"
-
-                                                            :
-
-                                                            "bg-yellow-500 text-black"
-
-                                                        }
-
-                                                        `}
-
-                                                    >
-
-                                                        {
-
-                                                            run.status
-
-                                                        }
-
-                                                    </span>
-
-                                                </td>
-
-                                                <td>
-
-                                                    <a
-
-                                                        href={run.video_url}
-
-                                                        target="_blank"
-
-                                                        rel="noreferrer"
-
-                                                        className="text-cyan-400 hover:underline"
-
-                                                    >
-
-                                                        Watch
-
-                                                    </a>
-
-                                                </td>
-
-                                                <td>
-
-                                                    <div className="flex gap-2 flex-wrap">
-
-                                                        <Link
-
-                                                            to={`/runs/${run.run_id}`}
-
-                                                            className="bg-blue-600 hover:bg-blue-500 px-3 py-2 rounded"
-
-                                                        >
-
-                                                            Detail
-
-                                                        </Link>
-
-                                                        {
-
-                                                            run.status==="PENDING" &&
-
-                                                            <>
-
-                                                                <button
-
-                                                                    className="bg-green-600 hover:bg-green-500 px-3 py-2 rounded"
-
-                                                                    onClick={()=>approve(run.run_id)}
-
-                                                                >
-
-                                                                    Approve
-
-                                                                </button>
-
-                                                                <button
-
-                                                                    className="bg-red-600 hover:bg-red-500 px-3 py-2 rounded"
-
-                                                                    onClick={()=>reject(run.run_id)}
-
-                                                                >
-
-                                                                    Reject
-
-                                                                </button>
-
-                                                            </>
-
-                                                        }
-
-                                                    </div>
-
-                                                </td>
-
-                                            </tr>
-
-                                        ))
-
-                                    )
-
-                                }
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                )
-
-            }
+            )}
 
         </Layout>
 

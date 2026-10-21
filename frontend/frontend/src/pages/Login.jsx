@@ -75,15 +75,15 @@ localStorage.setItem(
 
             <div className="glass w-[420px] p-10">
 
-                <h1 className="text-4xl font-bold text-center text-cyan-400">
+                <h1 className="text-4xl font-bold text-center text-[#5865F2]">
 
-                    EZRun
+                    Welcome Back
 
                 </h1>
 
                 <p className="text-center text-gray-400 mt-2">
 
-                    Gamer Neon Cyberpunk
+                    Ready to start speedrunning?
 
                 </p>
 
@@ -121,7 +121,7 @@ localStorage.setItem(
                     Don't have an account?
 
                     <Link
-                        className="text-cyan-400 ml-2"
+                        className="text-[#5865F2] hover:underline ml-2"
                         to="/register"
                     >
 

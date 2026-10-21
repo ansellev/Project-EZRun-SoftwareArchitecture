@@ -1,93 +1,400 @@
 @import "tailwindcss";
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
+@theme {
+  --color-primary: #5865F2; /* blurple */
+  --color-secondary: #161CBB; /* deep indigo */
+  --color-tertiary: #23272A; /* charcoal */
+  --color-discord-dark: #313338;
+  --color-discord-darker: #2b2d31;
+  --color-discord-darkest: #1e1f22;
+  --color-discord-blurple: #5865F2;
+  --color-discord-blurple-hover: #4752c4;
+}
+
+/* ===========================
+   GOOGLE FONT
+=========================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+/* ===========================
+   RESET
+=========================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 html,
 body,
-#root{
-    width:100%;
-    min-height:100vh;
+#root {
+    width: 100%;
+    min-height: 100vh;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: #0f111a;
+    color: #f3f4f6;
+    overflow-x: hidden;
+}
+
+/* ===========================
+   BACKGROUND (Atmospheric Night Sky)
+=========================== */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(circle at top left, rgba(88, 101, 242, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at bottom right, rgba(22, 28, 187, 0.25) 0%, transparent 55%),
+        linear-gradient(
+            180deg,
+            #0f111a 0%,
+            #0a0b12 100%
+        );
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(
+            rgba(255, 255, 255, 0.01) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.01) 1px,
+            transparent 1px
+        );
+    background-size: 50px 50px;
+}
+
+/* ===========================
+   SCROLLBAR
+=========================== */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0e1118;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #5865F2;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4752C4;
+}
+
+/* ===========================
+   GLASS CARD (Discord Atmosphere)
+=========================== */
+.glass {
+    background: rgba(35, 39, 42, 0.8);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass:hover {
+    border-color: rgba(88, 101, 242, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(88, 101, 242, 0.15);
+}
+
+/* ===========================
+   BUTTON
+=========================== */
+.neon-btn {
+    background: #5865F2;
+    color: white;
+    font-weight: 600;
+    border-radius: 12px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3);
+}
+
+.neon-btn:hover {
+    background: #4752C4;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(88, 101, 242, 0.45);
+}
+
+.neon-btn:active {
+    transform: scale(0.97);
+}
+
+/* ===========================
+   SECONDARY BUTTON
+=========================== */
+.secondary-btn {
+    background: #2B2D31;
+    color: #f3f4f6;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+.secondary-btn:hover {
+    background: #35373C;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ===========================
+   INPUT
+=========================== */
+.input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #1E1F22;
+    background: #1E1F22;
+    color: #f3f4f6;
+    transition: all 0.25s ease;
+}
+
+.input::placeholder {
+    color: #94a3b8;
+}
+
+.input:focus {
+    outline: none;
+    border-color: #5865F2;
+    box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.25);
+}
+
+/* ===========================
+   SELECT
+=========================== */
+select.input {
+    cursor: pointer;
+}
+
+/* ===========================
+   TABLE
+=========================== */
+table {
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+thead th {
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+tbody tr {
+    background: #2B2D31;
+    transition: all 0.2s ease;
+}
+
+tbody tr:hover {
+    background: #313338;
+}
+
+tbody td {
+    padding: 16px;
+}
+
+/* ===========================
+   BADGE
+=========================== */
+.badge {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-green {
+    background: rgba(36, 128, 70, 0.2);
+    color: #23A55A;
+}
+
+.badge-yellow {
+    background: rgba(240, 178, 50, 0.2);
+    color: #F0B232;
+}
+
+.badge-red {
+    background: rgba(242, 63, 66, 0.2);
+    color: #F23F42;
+}
+
+/* ===========================
+   CARD TITLE
+=========================== */
+.card-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #5865F2;
+}
+
+/* ===========================
+   ANIMATION
+=========================== */
+.fade-in {
+    animation: fade .35s ease;
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-fadeIn {
+    animation: fadeIn .25s ease;
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-scaleIn {
+    animation: scaleIn .25s ease;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root{
+
+    --bg:#0B1020;
+
+    --surface:#111827;
+
+    --surface-light:#1A2238;
+
+    --primary:#5865F2;
+
+    --secondary:#22D3EE;
+
+    --border:rgba(255,255,255,.08);
+
+    --text:#F8FAFC;
+
+    --muted:#94A3B8;
+
+}
+
+*{
+
+    margin:0;
+
+    padding:0;
+
+    box-sizing:border-box;
+
+}
+
+html{
+
+    scroll-behavior:smooth;
+
 }
 
 body{
-    background:#08090d;
-    color:white;
-    font-family:Arial, Helvetica, sans-serif;
+
+    font-family:'Inter',sans-serif;
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    overflow-x:hidden;
+
 }
 
-/* Neon Background */
-body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    background:
-        radial-gradient(circle at top left,#00e5ff22,transparent 30%),
-        radial-gradient(circle at bottom right,#a855f722,transparent 30%);
-    z-index:-1;
+h1,h2,h3,h4{
+
+    font-family:'Space Grotesk',sans-serif;
+
 }
 
-/* Glass Card */
+::-webkit-scrollbar{
+
+    width:8px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:#374151;
+
+    border-radius:999px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:#111827;
+
+}
+
 .glass{
 
-    background:rgba(25,25,35,.6);
+    background:rgba(17,24,39,.88);
 
-    backdrop-filter:blur(18px);
+    backdrop-filter:blur(14px);
 
-    border:1px solid rgba(0,255,255,.25);
+    border:1px solid rgba(255,255,255,.06);
 
-    border-radius:20px;
-
-    box-shadow:
-
-        0 0 20px rgba(0,255,255,.15),
-
-        0 0 40px rgba(168,85,247,.08);
+    border-radius:24px;
 
 }
-
-/* Neon Button */
-
-.neon-btn{
-
-    background:#06b6d4;
-
-    color:black;
-
-    font-weight:bold;
-
-    transition:.3s;
-
-}
-
-.neon-btn:hover{
-
-    box-shadow:
-
-    0 0 15px cyan,
-
-    0 0 30px cyan;
-
-}
-
-/* Input */
 
 .input{
 
     width:100%;
 
-    padding:14px;
+    background:#1A2238;
 
-    border-radius:12px;
-
-    background:#111827;
+    border:1px solid rgba(255,255,255,.08);
 
     color:white;
 
-    border:1px solid #06b6d4;
+    padding:14px 18px;
+
+    border-radius:14px;
+
+    transition:.25s;
 
 }
 
@@ -95,8 +402,20 @@ body::before{
 
     outline:none;
 
-    box-shadow:
+    border-color:#5865F2;
 
-    0 0 12px cyan;
+    box-shadow:0 0 0 3px rgba(88,101,242,.25);
+
+}
+
+.section{
+
+    max-width:1280px;
+
+    margin:auto;
+
+    padding-left:32px;
+
+    padding-right:32px;
 
 }

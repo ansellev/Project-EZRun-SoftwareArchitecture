@@ -1,52 +1,21 @@
 import Navbar from "./Navbar";
-import Sidebar from "./Sidebar";
 
-import { isGuest } from "../utils/auth";
-
-function Layout({ children }) {
-
-    if (isGuest()) {
-
-        return (
-
-            <div className="bg-[#070B17] min-h-screen text-white">
-
-                <Navbar />
-
-                <main className="p-10">
-
-                    {children}
-
-                </main>
-
-            </div>
-
-        );
-
-    }
+export default function Layout({ children }) {
 
     return (
 
-        <div className="bg-[#070B17] min-h-screen text-white">
+        <div className="min-h-screen bg-[#0B1020] text-white">
 
             <Navbar />
 
-            <div className="flex">
+            <main className="section py-10">
 
-                <Sidebar />
+                {children}
 
-                <main className="flex-1 p-10">
-
-                    {children}
-
-                </main>
-
-            </div>
+            </main>
 
         </div>
 
     );
 
 }
-
-export default Layout;

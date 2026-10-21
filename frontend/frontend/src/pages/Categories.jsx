@@ -1,13 +1,35 @@
 import { useEffect, useState } from "react";
 
 import Layout from "../components/Layout";
+
 import CategoryForm from "../components/CategoryForm";
 
+import PageHeader from "../components/ui/PageHeader";
+
+import Button from "../components/ui/Button";
+
+import Modal from "../components/ui/Modal";
+
+import SearchInput from "../components/ui/SearchInput";
+
+import Loading from "../components/ui/Loading";
+
+import EmptyState from "../components/ui/EmptyState";
+
+import CategoryCard from "../components/CategoryCard";
+
+import { useMemo } from "react";
+
 import {
+
     getCategories,
+
     createCategory,
+
     updateCategory,
+
     deleteCategory,
+
 } from "../services/categories";
 
 import { isAdmin } from "../utils/auth";
@@ -16,9 +38,27 @@ export default function Categories() {
 
     const [categories, setCategories] = useState([]);
 
+    const [loading, setLoading] = useState(true);
+
+    const [search, setSearch] = useState("");
+
     const [showForm, setShowForm] = useState(false);
 
     const [editingCategory, setEditingCategory] = useState(null);
+
+    const filteredCategories = useMemo(() => {
+
+    return categories.filter(category =>
+
+        category.name
+
+            .toLowerCase()
+
+            .includes(search.toLowerCase())
+
+    );
+
+}, [categories, search]);
 
     useEffect(() => {
 
@@ -28,22 +68,29 @@ export default function Categories() {
 
     async function loadCategories() {
 
-        try {
+    try {
 
-            const response =
-                await getCategories();
+        setLoading(true);
 
-            setCategories(response.data);
+        const response = await getCategories();
 
-        }
-
-        catch (err) {
-
-            console.log(err);
-
-        }
+        setCategories(response.data);
 
     }
+
+    catch (err) {
+
+        console.log(err);
+
+    }
+
+    finally {
+
+        setLoading(false);
+
+    }
+
+}
 
     async function saveCategory(data) {
 
@@ -51,33 +98,27 @@ export default function Categories() {
 
             if (editingCategory) {
 
-                await updateCategory(
+                await updateCategory(editingCategory.category_id, data);
 
-                    editingCategory.category_id,
+                alert("Category Updated successfully!");
 
-                    data,
-
-                );
-
-            }
-
-            else {
+            } else {
 
                 await createCategory(data);
 
-            }
+                alert("Category Created successfully!");
 
-            setEditingCategory(null);
+            }
 
             setShowForm(false);
 
+            setEditingCategory(null);
+
             loadCategories();
 
-        }
+        } catch (error) {
 
-        catch (err) {
-
-            console.log(err);
+            alert(error.response?.data?.message || "Failed to save category");
 
         }
 
@@ -85,29 +126,21 @@ export default function Categories() {
 
     async function remove(id) {
 
-        const confirmDelete =
+        if (confirm("Are you sure you want to delete this category?")) {
 
-            window.confirm(
+            try {
 
-                "Delete this category?"
+                await deleteCategory(id);
 
-            );
+                alert("Category deleted successfully!");
 
-        if (!confirmDelete)
+                loadCategories();
 
-            return;
+            } catch (error) {
 
-        try {
+                alert(error.response?.data?.message || "Failed to delete category");
 
-            await deleteCategory(id);
-
-            loadCategories();
-
-        }
-
-        catch (err) {
-
-            console.log(err);
+            }
 
         }
 
@@ -125,21 +158,17 @@ export default function Categories() {
 
         <Layout>
 
-            <div className="flex justify-between items-center mb-8">
+            <PageHeader
 
-                <h1 className="text-5xl font-bold text-cyan-400">
+                title="Categories"
 
-                    Categories
+                subtitle="Browse all run categories across games."
 
-                </h1>
-
-                {
+                action={
 
                     isAdmin() && (
 
-                        <button
-
-                            className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 py-3 rounded-xl"
+                        <Button
 
                             onClick={() => {
 
@@ -153,157 +182,123 @@ export default function Categories() {
 
                             + Add Category
 
-                        </button>
+                        </Button>
 
                     )
 
                 }
 
-            </div>
+            />
 
-            {
+            <Modal
 
-                isAdmin()
+                open={showForm}
 
-                &&
+                onClose={() => {
 
-                showForm && (
+                    setShowForm(false);
 
-                    <CategoryForm
+                    setEditingCategory(null);
 
-                        onSubmit={saveCategory}
+                }}
 
-                        initialData={editingCategory}
+                title={editingCategory ? "Edit Category" : "Add Category"}
 
-                    />
+            >
 
-                )
+                <CategoryForm
 
-            }
+                    onSubmit={saveCategory}
 
-            <table className="w-full mt-8">
+                    initialData={editingCategory}
 
-                <thead>
+                />
 
-                    <tr className="border-b border-cyan-500">
+            </Modal>
 
-                        <th className="text-left py-4">
+            <div className="mb-8">
 
-                            Category
+    <SearchInput
 
-                        </th>
+        value={search}
 
-                        <th className="text-left">
+        onChange={(e) =>
 
-                            Game
+            setSearch(e.target.value)
 
-                        </th>
+        }
 
-                        {
+        placeholder="Search category..."
 
-                            isAdmin() && (
+    />
 
-                                <th>
+</div>
 
-                                    Action
+{
 
-                                </th>
+loading
 
-                            )
+?
 
-                        }
+<Loading/>
 
-                    </tr>
+:
 
-                </thead>
+filteredCategories.length===0
 
-                <tbody>
+?
 
-                    {
+<EmptyState
 
-                        categories.map((category) => (
+title="No Categories"
 
-                            <tr
+description="No category found."
 
-                                key={category.category_id}
+/>
 
-                                className="border-b border-gray-700"
+:
 
-                            >
+<div
 
-                                <td className="py-4">
+className="
+grid
+grid-cols-1
+md:grid-cols-2
+xl:grid-cols-3
+2xl:grid-cols-4
+gap-6"
 
-                                    {category.name}
+>
 
-                                </td>
+{
 
-                                <td>
+filteredCategories.map(category=>(
 
-                                    {
+<CategoryCard
 
-                                        category.game?.title
+key={category.category_id}
 
-                                    }
+category={category}
 
-                                </td>
+onView={()=>
 
-                                {
+alert(category.name)
 
-                                    isAdmin() && (
+}
 
-                                        <td>
+onEdit={edit}
 
-                                            <button
+onDelete={remove}
 
-                                                className="bg-yellow-500 hover:bg-yellow-400 text-black px-4 py-2 rounded mr-3"
+/>
 
-                                                onClick={() =>
+))
 
-                                                    edit(category)
+}
 
-                                                }
+</div>
 
-                                            >
-
-                                                Edit
-
-                                            </button>
-
-                                            <button
-
-                                                className="bg-red-500 hover:bg-red-400 px-4 py-2 rounded"
-
-                                                onClick={() =>
-
-                                                    remove(
-
-                                                        category.category_id
-
-                                                    )
-
-                                                }
-
-                                            >
-
-                                                Delete
-
-                                            </button>
-
-                                        </td>
-
-                                    )
-
-                                }
-
-                            </tr>
-
-                        ))
-
-                    }
-
-                </tbody>
-
-            </table>
+}
 
         </Layout>
 

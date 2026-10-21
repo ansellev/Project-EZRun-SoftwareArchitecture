@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 import { getGames } from "../services/games";
 
+import Button from "./ui/Button";
+
 export default function CategoryForm({
 
     onSubmit,
@@ -50,9 +52,7 @@ export default function CategoryForm({
 
             setGames(response.data);
 
-        }
-
-        catch (err) {
+        } catch (err) {
 
             console.log(err);
 
@@ -82,119 +82,81 @@ export default function CategoryForm({
 
     return (
 
-        <form
+        <form onSubmit={submit} className="space-y-6">
 
-            onSubmit={submit}
+            <div>
 
-            className="bg-[#111827] p-8 rounded-xl mt-8 border border-cyan-500"
+                <label className="block mb-2 text-sm font-semibold text-slate-300">
 
-        >
+                    Category Name
 
-            <h2 className="text-3xl font-bold text-cyan-400 mb-6">
+                </label>
 
-                {
+                <input
 
-                    initialData
+                    className="input"
 
-                        ?
+                    name="name"
 
-                        "Edit Category"
+                    value={form.name}
 
-                        :
+                    onChange={handleChange}
 
-                        "Add Category"
+                    placeholder="Example: Any%, 100%, Glitchless"
 
-                }
+                    required
 
-            </h2>
+                />
 
-            <label className="block mb-2">
+            </div>
 
-                Category Name
+            <div>
 
-            </label>
+                <label className="block mb-2 text-sm font-semibold text-slate-300">
 
-            <input
+                    Game
 
-                className="w-full bg-black border border-gray-700 rounded p-3 mb-6"
+                </label>
 
-                name="name"
+                <select
 
-                value={form.name}
+                    className="input"
 
-                onChange={handleChange}
+                    name="game_id"
 
-                placeholder="Example : Any%"
+                    value={form.game_id}
 
-            />
+                    onChange={handleChange}
 
-            <label className="block mb-2">
+                    required
 
-                Game
+                >
 
-            </label>
+                    <option value="">Select Game</option>
 
-            <select
+                    {games.map((game) => (
 
-                className="w-full bg-black border border-gray-700 rounded p-3 mb-6"
-
-                name="game_id"
-
-                value={form.game_id}
-
-                onChange={handleChange}
-
-            >
-
-                <option value="">
-
-                    Select Game
-
-                </option>
-
-                {
-
-                    games.map((game) => (
-
-                        <option
-
-                            key={game.game_id}
-
-                            value={game.game_id}
-
-                        >
+                        <option key={game.game_id} value={game.game_id}>
 
                             {game.title}
 
                         </option>
 
-                    ))
+                    ))}
 
-                }
+                </select>
 
-            </select>
+            </div>
 
-            <button
+            <div className="pt-2">
 
-                className="bg-cyan-500 hover:bg-cyan-400 text-black font-bold px-6 py-3 rounded-lg"
+                <Button type="submit" className="w-full py-4 text-base">
 
-            >
+                    {initialData ? "Update Category" : "Save Category"}
 
-                {
+                </Button>
 
-                    initialData
-
-                        ?
-
-                        "Update Category"
-
-                        :
-
-                        "Save Category"
-
-                }
-
-            </button>
+            </div>
 
         </form>
 

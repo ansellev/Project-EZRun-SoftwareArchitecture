@@ -1,14 +1,25 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+
+import { useNavigate, useParams, Link } from "react-router-dom";
 
 import Layout from "../components/Layout";
+
 import CommentForm from "../components/CommentForm";
+
 import CommentList from "../components/CommentList";
 
+import Badge from "../components/ui/Badge";
+
+import Button from "../components/ui/Button";
+
 import { getRun } from "../services/runs";
+
 import {
+
     getComments,
+
     createComment,
+
 } from "../services/comments";
 
 export default function RunDetail() {
@@ -39,13 +50,15 @@ export default function RunDetail() {
 
             setRun(response.data);
 
-        }
-
-        catch (err) {
+        } catch (err) {
 
             console.log(err);
 
             alert("Run not found.");
+
+        } finally {
+
+            setLoading(false);
 
         }
 
@@ -59,17 +72,9 @@ export default function RunDetail() {
 
             setComments(response.data);
 
-        }
-
-        catch (err) {
+        } catch (err) {
 
             console.log(err);
-
-        }
-
-        finally {
-
-            setLoading(false);
 
         }
 
@@ -79,23 +84,19 @@ export default function RunDetail() {
 
         try {
 
-            await createComment(data);
+            await createComment({
+
+                run_id: id,
+
+                ...data,
+
+            });
 
             loadComments();
 
-        }
+        } catch (err) {
 
-        catch (err) {
-
-            console.log(err);
-
-            alert(
-
-                err.response?.data?.message ||
-
-                "Unable to create comment."
-
-            );
+            alert(err.response?.data?.message || "Failed to post comment");
 
         }
 
@@ -103,41 +104,21 @@ export default function RunDetail() {
 
     function convertYoutube(url) {
 
-    if (!url) return "";
+        if (!url) return "";
 
-    if (url.includes("embed/")) {
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+
+        const match = url.match(regExp);
+
+        if (match && match[2].length === 11) {
+
+            return `https://www.youtube.com/embed/${match[2]}`;
+
+        }
 
         return url;
 
     }
-
-    if (url.includes("youtu.be/")) {
-
-        const id = url.split("youtu.be/")[1].split("?")[0];
-
-        return `https://www.youtube.com/embed/${id}`;
-
-    }
-
-    if (url.includes("watch?v=")) {
-
-        const id = url.split("watch?v=")[1].split("&")[0];
-
-        return `https://www.youtube.com/embed/${id}`;
-
-    }
-
-    if (url.includes("/shorts/")) {
-
-        const id = url.split("/shorts/")[1].split("?")[0];
-
-        return `https://www.youtube.com/embed/${id}`;
-
-    }
-
-    return url;
-
-}
 
     if (loading) {
 
@@ -145,11 +126,11 @@ export default function RunDetail() {
 
             <Layout>
 
-                <h1 className="text-3xl">
+                <div className="flex justify-center items-center py-20 text-slate-400">
 
-                    Loading...
+                    Loading run details...
 
-                </h1>
+                </div>
 
             </Layout>
 
@@ -163,11 +144,11 @@ export default function RunDetail() {
 
             <Layout>
 
-                <h1 className="text-3xl text-red-500">
+                <div className="flex justify-center items-center py-20 text-slate-400">
 
-                    Run Not Found
+                    Run not found.
 
-                </h1>
+                </div>
 
             </Layout>
 
@@ -175,37 +156,39 @@ export default function RunDetail() {
 
     }
 
-        return (
+    return (
 
         <Layout>
 
-            <div className="max-w-6xl mx-auto">
+            <div className="max-w-4xl mx-auto">
 
                 <button
 
                     onClick={() => navigate(-1)}
 
-                    className="mb-8 bg-gray-700 hover:bg-gray-600 px-5 py-3 rounded-xl"
+                    className="secondary-btn px-5 py-2.5 mb-6 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
 
                 >
 
-                    ← Back
+                    ← Back to List
 
                 </button>
 
-                <div className="glass p-8 rounded-xl">
+                {/* Main Card */}
 
-                    <div className="flex justify-between items-start">
+                <div className="glass p-8 rounded-3xl mb-8">
+
+                    <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b border-slate-800">
 
                         <div>
 
-                            <h1 className="text-5xl font-bold text-cyan-400">
+                            <h1 className="text-4xl font-extrabold text-white tracking-tight">
 
                                 {run.game.title}
 
                             </h1>
 
-                            <h2 className="text-2xl mt-3 text-gray-300">
+                            <h2 className="text-xl mt-2 text-slate-300 font-semibold">
 
                                 {run.category.name}
 
@@ -215,47 +198,43 @@ export default function RunDetail() {
 
                         <div>
 
-                            <span
+                            <Badge
 
-                                className={`px-5 py-2 rounded-xl font-bold
-
-                                ${
+                                color={
 
                                     run.status === "APPROVED"
 
-                                    ? "bg-green-600"
+                                        ? "success"
 
-                                    : run.status === "PENDING"
+                                        : run.status === "PENDING"
 
-                                    ? "bg-yellow-500 text-black"
+                                        ? "warning"
 
-                                    : "bg-red-600"
+                                        : "danger"
 
                                 }
-
-                                `}
 
                             >
 
                                 {run.status}
 
-                            </span>
+                            </Badge>
 
                         </div>
 
                     </div>
 
-                    <div className="grid grid-cols-2 gap-10 mt-10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-8">
 
                         <div>
 
-                            <h3 className="text-cyan-400 text-xl">
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
 
-                                Player
+                                Runner
 
-                            </h3>
+                            </span>
 
-                            <p className="text-2xl mt-2">
+                            <p className="text-lg font-semibold text-white mt-1">
 
                                 {run.user.username}
 
@@ -265,31 +244,15 @@ export default function RunDetail() {
 
                         <div>
 
-                            <h3 className="text-cyan-400 text-xl">
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
 
-                                Email
+                                Country
 
-                            </h3>
+                            </span>
 
-                            <p className="text-2xl mt-2">
+                            <p className="text-lg font-semibold text-white mt-1">
 
-                                {run.user.email}
-
-                            </p>
-
-                        </div>
-
-                        <div>
-
-                            <h3 className="text-cyan-400 text-xl">
-
-                                Time
-
-                            </h3>
-
-                            <p className="text-2xl mt-2">
-
-                                {run.time_seconds} seconds
+                                🏁 {run.user.country || "Global"}
 
                             </p>
 
@@ -297,23 +260,31 @@ export default function RunDetail() {
 
                         <div>
 
-                            <h3 className="text-cyan-400 text-xl">
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
 
-                                Submitted
+                                Timing Record
 
-                            </h3>
+                            </span>
 
-                            <p className="text-2xl mt-2">
+                            <p className="text-lg font-black text-[#8EA1FF] mt-1 font-mono">
 
-                                {
+                                {run.formattedTime}
 
-                                    new Date(
+                            </p>
 
-                                        run.created_at
+                        </div>
 
-                                    ).toLocaleString()
+                        <div>
 
-                                }
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+
+                                Platform
+
+                            </span>
+
+                            <p className="text-lg font-semibold text-slate-300 mt-1">
+
+                                {run.platform}
 
                             </p>
 
@@ -321,79 +292,94 @@ export default function RunDetail() {
 
                     </div>
 
+                    {run.description && (
+
+                        <div className="mt-8 pt-6 border-t border-slate-800/60">
+
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+
+                                Description
+
+                            </span>
+
+                            <p className="text-slate-300 mt-2 text-sm leading-relaxed whitespace-pre-wrap">
+
+                                {run.description}
+
+                            </p>
+
+                        </div>
+
+                    )}
+
                 </div>
 
-                <div className="glass p-8 rounded-xl mt-10">
+                {/* Video Proof */}
 
-                    <h2 className="text-3xl font-bold text-cyan-400 mb-6">
+                {run.video_url && (
 
-                        Video Proof
+                    <div className="glass p-8 rounded-3xl mb-8">
 
-                    </h2>
+                        <h2 className="text-2xl font-bold text-white mb-6">
 
-                    <div className="aspect-video rounded-xl overflow-hidden">
+                            Video Proof
 
-                        <p>{convertYoutube(run.video_url)}</p>
+                        </h2>
 
-                        <iframe
+                        <div className="aspect-video rounded-2xl overflow-hidden bg-black/40 border border-slate-800">
 
-                            src={
+                            <iframe
 
-                                convertYoutube(
+                                src={convertYoutube(run.video_url)}
 
-                                    run.video_url
+                                title="Run Video"
 
-                                )
+                                className="w-full h-full"
 
-                            }
+                                allowFullScreen
 
-                            title="Run Video"
+                            />
 
-                            className="w-full h-full"
+                        </div>
 
-                            allowFullScreen
+                        <a
 
-                        />
+                            href={run.video_url}
+
+                            target="_blank"
+
+                            rel="noreferrer"
+
+                            className="inline-block mt-5 text-[#5865F2] hover:underline font-semibold text-sm"
+
+                        >
+
+                            Open Video in YouTube ↗
+
+                        </a>
 
                     </div>
 
-                    <a
+                )}
 
-                        href={run.video_url}
+                {/* Comments Section */}
 
-                        target="_blank"
+                <div className="glass p-8 rounded-3xl mb-10">
 
-                        rel="noreferrer"
+                    <CommentForm runId={id} onSubmit={submitComment} />
 
-                        className="inline-block mt-5 text-cyan-400 hover:underline"
+                    <div className="mt-8">
 
-                    >
+                        <CommentList comments={comments} refresh={loadComments} />
 
-                        Open Video in YouTube ↗
-
-                    </a>
+                    </div>
 
                 </div>
-
-                <CommentForm
-
-                    runId={id}
-
-                    onSubmit={submitComment}
-
-                />
-
-                <CommentList
-
-                    comments={comments}
-
-                    refresh={loadComments}
-
-                />
 
             </div>
 
         </Layout>
 
     );
+
 }

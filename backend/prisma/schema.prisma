@@ -34,8 +34,9 @@ model Game {
   game_id     String   @id @default(uuid())
   title       String
   description String?
+  image_url   String?
   created_at  DateTime @default(now())
-
+  
   categories  Category[]
   runs          Run[]
 }
