@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaCheckCircle } from "react-icons/fa";
 
 import Layout from "../components/Layout";
 import PageHeader from "../components/ui/PageHeader";
@@ -18,604 +20,330 @@ import { getCategoriesByGame } from "../services/categories";
 import { submitRun } from "../services/runs";
 
 export default function SubmitRun() {
-
     const [loading, setLoading] = useState(false);
-
+    const [submitted, setSubmitted] = useState(false);
+    const [error, setError] = useState("");
     const [step, setStep] = useState(1);
 
     const [games, setGames] = useState([]);
-
     const [categories, setCategories] = useState([]);
-
     const [selectedGame, setSelectedGame] = useState(null);
-
     const [selectedCategory, setSelectedCategory] = useState(null);
-
-    const [platform, setPlatform] = useState("");
-
+    const [platform, setPlatform] = useState("PC");
     const [video, setVideo] = useState("");
-
     const [time, setTime] = useState({
-
         hours: "",
-
         minutes: "",
-
         seconds: "",
-
-        milliseconds: "",
-
     });
 
     useEffect(() => {
+        let active = true;
 
-        loadGames();
+        async function fetchGames() {
+            try {
+                const response = await getGames();
+                if (active) {
+                    setGames(response.data);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
 
+        fetchGames();
+        return () => {
+            active = false;
+        };
     }, []);
 
-    async function loadGames() {
-
-        try {
-
-            const response = await getGames();
-
-            setGames(response.data);
-
-        }
-
-        catch (err) {
-
-            console.log(err);
-
-        }
-
-    }
-
     async function chooseGame(game) {
-
+        setError("");
         setSelectedGame(game);
-
         setSelectedCategory(null);
-
-        const response = await getCategoriesByGame(
-
-            game.game_id
-
-        );
-
-        setCategories(response.data);
-
+        try {
+            const response = await getCategoriesByGame(game.game_id);
+            setCategories(response.data);
+        } catch (err) {
+            console.error(err);
+            setCategories([]);
+        }
     }
 
     function chooseCategory(category) {
-
+        setError("");
         setSelectedCategory(category);
-
     }
 
+    const totalSeconds =
+        Number(time.hours || 0) * 3600 +
+        Number(time.minutes || 0) * 60 +
+        Number(time.seconds || 0);
+
     function canGoNext() {
-
         switch (step) {
-
             case 1:
-
                 return selectedGame !== null;
-
             case 2:
-
                 return selectedCategory !== null;
-
             case 3:
-
                 return (
-
                     platform !== "" &&
-
                     video.trim() !== "" &&
-
-                    time.seconds !== ""
-
+                    totalSeconds > 0
                 );
-
             default:
-
                 return true;
-
         }
-
     }
 
     function nextStep() {
+        setError("");
 
         if (step === 3) {
-
-            const h = Number(time.hours || 0);
-
             const m = Number(time.minutes || 0);
-
             const s = Number(time.seconds || 0);
 
-            const ms = Number(time.milliseconds || 0);
-
             if (m > 59) {
-
-                alert("Minutes must be between 0 and 59");
-
+                setError("Minutes must be between 0 and 59.");
                 return;
-
             }
 
             if (s > 59) {
-
-                alert("Seconds must be between 0 and 59");
-
+                setError("Seconds must be between 0 and 59.");
                 return;
-
             }
 
-            if (ms > 999) {
-
-                alert("Milliseconds must be between 0 and 999");
-
+            if (totalSeconds <= 0) {
+                setError("Run time must be greater than 0 seconds.");
                 return;
-
             }
-
         }
 
-        setStep(step + 1);
-
+        setStep((prev) => prev + 1);
     }
 
     function previousStep() {
-
-        setStep(step - 1);
-
+        setError("");
+        setStep((prev) => prev - 1);
     }
 
     async function finishSubmit() {
-
+        setError("");
         try {
-
             setLoading(true);
 
-            const totalSeconds =
-
-                Number(time.hours || 0) * 3600 +
-
-                Number(time.minutes || 0) * 60 +
-
-                Number(time.seconds || 0);
-
             await submitRun({
-
                 game_id: selectedGame.game_id,
-
                 category_id: selectedCategory.category_id,
-
-                platform,
-
-                video_url: video,
-
+                video_url: video.trim(),
                 time_seconds: totalSeconds,
-
             });
 
-            alert("Run submitted successfully!");
-
-            window.location.reload();
-
-        }
-
-        catch (err) {
-
-            console.log(err);
-
-            alert(
-
-                err.response?.data?.message ||
-
-                "Failed to submit run."
-
+            setSubmitted(true);
+        } catch (err) {
+            const msg = err.response?.data?.message;
+            setError(
+                Array.isArray(msg) ? msg.join(", ") : msg || "Failed to submit run."
             );
-
-        }
-
-        finally {
-
+        } finally {
             setLoading(false);
-
         }
-
     }
-        return (
 
+    function resetForm() {
+        setSubmitted(false);
+        setStep(1);
+        setSelectedGame(null);
+        setSelectedCategory(null);
+        setCategories([]);
+        setPlatform("PC");
+        setVideo("");
+        setTime({ hours: "", minutes: "", seconds: "" });
+        setError("");
+    }
+
+    const pad = (v) => String(v || "0").padStart(2, "0");
+    const formattedSummaryTime = `${pad(time.hours)}:${pad(time.minutes)}:${pad(time.seconds)}`;
+
+    return (
         <Layout>
+            <PageHeader
+                title="Submit Speedrun"
+                subtitle="Follow the steps below to send your run for moderator verification."
+            />
 
-            <div className="max-w-7xl mx-auto">
+            {loading ? (
+                <div className="surface-panel p-10 text-center">
+                    <Loading label="Submitting your speedrun..." />
+                </div>
+            ) : submitted ? (
+                <div className="surface-panel p-8 sm:p-10 text-center max-w-2xl mx-auto">
+                    <div className="w-12 h-12 rounded-full bg-[#33BFFF]/15 border border-[#33BFFF]/40 text-[#33BFFF] flex items-center justify-center text-xl mx-auto">
+                        <FaCheckCircle />
+                    </div>
+                    <h2 className="mt-4 text-[24px] font-bold text-[#FFFFFF]">
+                        Run Submitted Successfully
+                    </h2>
+                    <p className="mt-2 text-[14px] text-[#A1A1AA]">
+                        Your attempt for <strong className="text-[#FFFFFF]">{selectedGame?.title}</strong> ({selectedCategory?.name}) is now pending moderator approval.
+                    </p>
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
+                        <Link
+                            to="/profile"
+                            className="inline-flex items-center justify-center h-[40px] px-4 rounded-[8px] bg-[#FFFFFF] hover:bg-[#E4E4E7] text-[#000000] text-[14px] font-medium transition-colors"
+                        >
+                            View My Profile
+                        </Link>
+                        <Button variant="secondary" onClick={resetForm}>
+                            Submit Another Run
+                        </Button>
+                    </div>
+                </div>
+            ) : (
+                <>
+                    <Stepper currentStep={step} />
 
-                <PageHeader
+                    <div className="w-full h-1 bg-[#1A1A20] rounded-full overflow-hidden mb-6 border border-[#374151]">
+                        <div
+                            className="h-full bg-[#33BFFF] transition-all duration-300"
+                            style={{ width: `${step * 25}%` }}
+                        />
+                    </div>
 
-                    title="Submit Speedrun"
+                    {error && (
+                        <div className="mb-6 rounded-[8px] border border-[#FF5A5F]/60 bg-[#FF5A5F]/15 px-4 py-3 text-[14px] text-[#FFFFFF]">
+                            {error}
+                        </div>
+                    )}
 
-                    subtitle="Share your best run with the EZRUN community."
+                    <div className="grid lg:grid-cols-3 gap-6">
+                        {/* MAIN STEP CONTENT */}
+                        <div className="lg:col-span-2">
+                            {step === 1 && (
+                                <GameSelector
+                                    games={games}
+                                    selected={selectedGame}
+                                    onSelect={chooseGame}
+                                />
+                            )}
 
-                />
+                            {step === 2 && (
+                                <CategorySelector
+                                    categories={categories}
+                                    selected={selectedCategory}
+                                    onSelect={chooseCategory}
+                                />
+                            )}
 
-                {
-                    loading
-                        ?
+                            {step === 3 && (
+                                <>
+                                    <TimePicker time={time} setTime={setTime} />
+                                    <PlatformSelector
+                                        platform={platform}
+                                        setPlatform={setPlatform}
+                                    />
+                                    <VideoPreview url={video} setUrl={setVideo} />
+                                </>
+                            )}
 
-                        (
+                            {step === 4 && (
+                                <ReviewCard
+                                    game={selectedGame}
+                                    category={selectedCategory}
+                                    platform={platform}
+                                    time={time}
+                                    video={video}
+                                />
+                            )}
+                        </div>
 
-                            <div className="glass rounded-3xl p-20 text-center">
-
-                                <Loading />
-
-                                <h2 className="text-2xl font-bold mt-8">
-
-                                    Uploading Speedrun...
-
+                        {/* SUMMARY SIDEBAR */}
+                        <div>
+                            <div className="surface-panel p-5 sticky top-20">
+                                <h2 className="text-[18px] font-semibold text-[#FFFFFF] pb-3 border-b border-[#374151]">
+                                    Run Summary
                                 </h2>
 
-                                <p className="text-slate-400 mt-3">
-
-                                    Please wait while your submission is being processed.
-
-                                </p>
-
-                            </div>
-
-                        )
-
-                        :
-
-                        (
-
-                            <>
-
-                                {/* Progress */}
-
-                                <Stepper currentStep={step} />
-
-                                <div className="w-full h-2 bg-[#2B2D31] rounded-full overflow-hidden mb-12">
-
-                                    <div
-
-                                        className="h-full bg-[#5865F2] transition-all duration-500"
-
-                                        style={{
-
-                                            width: `${step * 25}%`
-
-                                        }}
-
-                                    />
-
-                                </div>
-
-                                <div className="grid lg:grid-cols-3 gap-8">
-
-                                    {/* LEFT */}
-
-                                    <div className="lg:col-span-2">
-
-                                        {
-
-                                            step === 1 &&
-
-                                            (
-
-                                                <GameSelector
-
-                                                    games={games}
-
-                                                    selected={selectedGame}
-
-                                                    onSelect={chooseGame}
-
-                                                />
-
-                                            )
-
-                                        }
-
-                                        {
-
-                                            step === 2 &&
-
-                                            (
-
-                                                <CategorySelector
-
-                                                    categories={categories}
-
-                                                    selected={selectedCategory}
-
-                                                    onSelect={chooseCategory}
-
-                                                />
-
-                                            )
-
-                                        }
-
-                                        {
-
-                                            step === 3 &&
-
-                                            (
-
-                                                <>
-
-                                                    <TimePicker
-
-                                                        time={time}
-
-                                                        setTime={setTime}
-
-                                                    />
-
-                                                    <PlatformSelector
-
-                                                        platform={platform}
-
-                                                        setPlatform={setPlatform}
-
-                                                    />
-
-                                                    <VideoPreview
-
-                                                        url={video}
-
-                                                        setUrl={setVideo}
-
-                                                    />
-
-                                                </>
-
-                                            )
-
-                                        }
-
-                                        {
-
-                                            step === 4 &&
-
-                                            (
-
-                                                <ReviewCard
-
-                                                    game={selectedGame}
-
-                                                    category={selectedCategory}
-
-                                                    platform={platform}
-
-                                                    time={time}
-
-                                                    video={video}
-
-                                                />
-
-                                            )
-
-                                        }
-
+                                <div className="mt-4 space-y-3.5">
+                                    <div>
+                                        <p className="text-[12px] text-[#A1A1AA]">
+                                            Game
+                                        </p>
+                                        <p className="text-[14px] font-medium text-[#FFFFFF] mt-0.5">
+                                            {selectedGame ? selectedGame.title : "-"}
+                                        </p>
                                     </div>
-
-                                    {/* RIGHT */}
 
                                     <div>
-
-                                        <div className="glass rounded-3xl p-8 sticky top-28">
-
-                                            <h2 className="text-2xl font-bold mb-6">
-
-                                                Run Summary
-
-                                            </h2>
-
-                                            <div className="space-y-5">
-
-                                                <div>
-
-                                                    <p className="text-slate-500 text-sm">
-
-                                                        Game
-
-                                                    </p>
-
-                                                    <h3 className="font-semibold mt-1">
-
-                                                        {
-
-                                                            selectedGame
-
-                                                                ?
-
-                                                                selectedGame.title
-
-                                                                :
-
-                                                                "-"
-
-                                                        }
-
-                                                    </h3>
-
-                                                </div>
-
-                                                <div>
-
-                                                    <p className="text-slate-500 text-sm">
-
-                                                        Category
-
-                                                    </p>
-
-                                                    <h3 className="font-semibold mt-1">
-
-                                                        {
-
-                                                            selectedCategory
-
-                                                                ?
-
-                                                                selectedCategory.name
-
-                                                                :
-
-                                                                "-"
-
-                                                        }
-
-                                                    </h3>
-
-                                                </div>
-
-                                                <div>
-
-                                                    <p className="text-slate-500 text-sm">
-
-                                                        Platform
-
-                                                    </p>
-
-                                                    <h3 className="font-semibold mt-1">
-
-                                                        {
-
-                                                            platform ||
-
-                                                            "-"
-
-                                                        }
-
-                                                    </h3>
-
-                                                </div>
-
-                                                <div>
-
-                                                    <p className="text-slate-500 text-sm">
-
-                                                        Time
-
-                                                    </p>
-
-                                                    <h3 className="font-mono text-xl mt-1">
-
-                                                        {
-
-                                                            `${time.hours || "00"}:${time.minutes || "00"}:${time.seconds || "00"}.${time.milliseconds || "000"}`
-
-                                                        }
-
-                                                    </h3>
-
-                                                </div>
-
-                                                <div>
-
-                                                    <p className="text-slate-500 text-sm">
-
-                                                        Video
-
-                                                    </p>
-
-                                                    <p className="break-all text-sm mt-1">
-
-                                                        {
-
-                                                            video ||
-
-                                                            "-"
-
-                                                        }
-
-                                                    </p>
-
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-
+                                        <p className="text-[12px] text-[#A1A1AA]">
+                                            Category
+                                        </p>
+                                        <p className="text-[14px] font-medium text-[#FFFFFF] mt-0.5">
+                                            {selectedCategory ? selectedCategory.name : "-"}
+                                        </p>
                                     </div>
 
+                                    <div>
+                                        <p className="text-[12px] text-[#A1A1AA]">
+                                            Platform
+                                        </p>
+                                        <p className="text-[14px] font-medium text-[#FFFFFF] mt-0.5">
+                                            {platform || "-"}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[12px] text-[#A1A1AA]">
+                                            Time
+                                        </p>
+                                        <p className="font-mono text-[18px] font-bold text-[#33BFFF] mt-0.5">
+                                            {formattedSummaryTime}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[12px] text-[#A1A1AA]">
+                                            Video Proof
+                                        </p>
+                                        <p className="break-all text-[12px] text-[#A1A1AA] mt-0.5">
+                                            {video || "-"}
+                                        </p>
+                                    </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
 
-                                {/* Navigation */}
+                    {/* NAVIGATION */}
+                    <div className="flex justify-between items-center mt-8 pt-6 border-t border-[#374151]">
+                        <Button
+                            variant="secondary"
+                            disabled={step === 1}
+                            onClick={previousStep}
+                        >
+                            ← Back
+                        </Button>
 
-                                <div className="flex justify-between items-center mt-12">
-
-                                    <Button
-
-                                        variant="secondary"
-
-                                        disabled={step === 1}
-
-                                        onClick={previousStep}
-
-                                    >
-
-                                        ← Back
-
-                                    </Button>
-
-                                    {
-
-                                        step < 4
-
-                                            ?
-
-                                            (
-
-                                                <Button
-
-                                                    onClick={nextStep}
-
-                                                    disabled={!canGoNext()}
-
-                                                >
-
-                                                    Next →
-
-                                                </Button>
-
-                                            )
-
-                                            :
-
-                                            (
-
-                                                <Button
-
-                                                    onClick={finishSubmit}
-
-                                                >
-
-                                                    Submit Run
-
-                                                </Button>
-
-                                            )
-
-                                    }
-
-                                </div>
-
-                            </>
-
-                        )
-
-                }
-
-            </div>
-
+                        {step < 4 ? (
+                            <Button
+                                variant="primary"
+                                onClick={nextStep}
+                                disabled={!canGoNext()}
+                            >
+                                Next Step →
+                            </Button>
+                        ) : (
+                            <Button
+                                variant="accent"
+                                onClick={finishSubmit}
+                            >
+                                Submit Run
+                            </Button>
+                        )}
+                    </div>
+                </>
+            )}
         </Layout>
-
     );
-
 }

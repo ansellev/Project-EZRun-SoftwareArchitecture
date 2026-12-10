@@ -1,175 +1,71 @@
 import { FaClock } from "react-icons/fa";
 
-export default function TimePicker({
+function TimeInput({ label, value, onChange, maxLength, placeholder }) {
+    return (
+        <div className="flex flex-col items-center">
+            <label className="text-[#A1A1AA] mb-1.5 text-[12px] font-medium">
+                {label}
+            </label>
+            <input
+                value={value}
+                onChange={onChange}
+                maxLength={maxLength}
+                placeholder={placeholder}
+                inputMode="numeric"
+                className="w-full h-16 rounded-[8px] bg-[#1A1A20] border border-[#374151] text-center text-[24px] font-mono font-bold text-[#FFFFFF] outline-none focus:border-[#33BFFF] transition-colors"
+            />
+        </div>
+    );
+}
 
-    time,
-
-    setTime,
-
-}) {
-
-    function update(field, value) {
-
-        value = value.replace(/\D/g, "");
-
-        setTime({
-
-            ...time,
-
-            [field]: value,
-
-        });
-
-    }
-
-    function TimeInput({
-
-        label,
-
-        field,
-
-        maxLength,
-
-        placeholder,
-
-    }) {
-
-        return (
-
-            <div className="flex flex-col items-center">
-
-                <label
-
-                    className="
-                    text-slate-400
-                    mb-3
-                    uppercase
-                    tracking-wider
-                    text-sm"
-
-                >
-
-                    {label}
-
-                </label>
-
-                <input
-
-                    value={time[field]}
-
-                    onChange={(e)=>
-
-                        update(field,e.target.value)
-
-                    }
-
-                    maxLength={maxLength}
-
-                    placeholder={placeholder}
-
-                    className="
-                    w-28
-                    h-24
-                    rounded-2xl
-                    bg-[#2B2D31]
-                    border
-                    border-slate-700
-                    text-center
-                    text-4xl
-                    font-black
-                    text-white
-                    outline-none
-                    focus:border-[#5865F2]
-                    focus:ring-2
-                    focus:ring-[#5865F2]
-                    transition"
-
-                />
-
-            </div>
-
-        );
-
+export default function TimePicker({ time, setTime }) {
+    function update(field, rawValue) {
+        const cleaned = rawValue.replace(/\D/g, "");
+        setTime((prev) => ({
+            ...prev,
+            [field]: cleaned,
+        }));
     }
 
     return (
-
-        <div className="glass p-10 rounded-3xl">
-
-            <div className="flex items-center gap-3 mb-10">
-
-                <FaClock className="text-[#5865F2] text-3xl"/>
-
-                <h2 className="text-3xl font-bold">
-
-                    Run Time
-
-                </h2>
-
+        <div className="surface-card p-5">
+            <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 rounded-[8px] bg-[#1A1A20] border border-[#374151] flex items-center justify-center text-[#33BFFF]">
+                    <FaClock className="text-sm" />
+                </div>
+                <div>
+                    <h2 className="text-[18px] font-semibold text-[#FFFFFF]">
+                        Run Time
+                    </h2>
+                    <p className="text-[13px] text-[#A1A1AA]">
+                        Enter your final run duration (HH : MM : SS).
+                    </p>
+                </div>
             </div>
 
-            <div
-
-                className="
-                grid
-                grid-cols-2
-                md:grid-cols-4
-                gap-8"
-
-            >
-
+            <div className="grid grid-cols-3 gap-3">
                 <TimeInput
-
                     label="Hours"
-
-                    field="hours"
-
+                    value={time.hours}
+                    onChange={(e) => update("hours", e.target.value)}
                     maxLength={2}
-
                     placeholder="00"
-
                 />
-
                 <TimeInput
-
                     label="Minutes"
-
-                    field="minutes"
-
+                    value={time.minutes}
+                    onChange={(e) => update("minutes", e.target.value)}
                     maxLength={2}
-
                     placeholder="00"
-
                 />
-
                 <TimeInput
-
                     label="Seconds"
-
-                    field="seconds"
-
+                    value={time.seconds}
+                    onChange={(e) => update("seconds", e.target.value)}
                     maxLength={2}
-
                     placeholder="00"
-
                 />
-
-                <TimeInput
-
-                    label="Milliseconds"
-
-                    field="milliseconds"
-
-                    maxLength={3}
-
-                    placeholder="000"
-
-                />
-
             </div>
-
         </div>
-
     );
-
 }

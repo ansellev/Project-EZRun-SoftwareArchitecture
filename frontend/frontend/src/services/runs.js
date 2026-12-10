@@ -28,16 +28,11 @@ export function submitRun(data) {
 
 }
 
-export function getRuns() {
-
-    return api.get(
-
-        "/runs",
-
-        authHeader(),
-
-    );
-
+export function getRuns(page = 1, limit = 50) {
+    return api.get("/runs", {
+        params: { page, limit },
+        ...(localStorage.getItem("token") ? authHeader() : {}),
+    });
 }
 
 export function getLeaderboard(gameId, categoryId) {
@@ -109,41 +104,31 @@ export function rejectRun(id) {
 }
 
 export function getAdminRuns(
-
-    status,
-
+    statusOrParams,
     gameId,
-
     categoryId,
-
 ) {
+    const params =
+        typeof statusOrParams === "object" && statusOrParams !== null
+            ? {
+                status: statusOrParams.status || undefined,
+                gameId: statusOrParams.gameId || statusOrParams.game_id || undefined,
+                categoryId: statusOrParams.categoryId || statusOrParams.category_id || undefined,
+            }
+            : {
+                status: statusOrParams || undefined,
+                gameId: gameId || undefined,
+                categoryId: categoryId || undefined,
+            };
 
     return api.get(
-
         "/runs/admin/filter",
-
         {
-
-            params: {
-
-                status,
-
-                gameId,
-
-                categoryId,
-
-            },
-
+            params,
             headers: {
-
                 Authorization:
-
                 `Bearer ${localStorage.getItem("token")}`,
-
             },
-
         },
-
     );
-
 }

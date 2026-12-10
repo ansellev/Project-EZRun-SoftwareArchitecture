@@ -1,128 +1,52 @@
 import {
+    FaCheckCircle,
+    FaClock,
     FaGamepad,
     FaLayerGroup,
-    FaClock,
-    FaCheckCircle,
 } from "react-icons/fa";
 
 const steps = [
-    {
-        title: "Game",
-        icon: <FaGamepad />,
-    },
-    {
-        title: "Category",
-        icon: <FaLayerGroup />,
-    },
-    {
-        title: "Time",
-        icon: <FaClock />,
-    },
-    {
-        title: "Review",
-        icon: <FaCheckCircle />,
-    },
+    { title: "Game", icon: <FaGamepad /> },
+    { title: "Category", icon: <FaLayerGroup /> },
+    { title: "Time & Proof", icon: <FaClock /> },
+    { title: "Review", icon: <FaCheckCircle /> },
 ];
 
 export default function Stepper({ currentStep }) {
-
     return (
+        <div className="mb-6 surface-panel p-4">
+            <div className="grid grid-cols-4 gap-2 sm:gap-4">
+                {steps.map((step, index) => {
+                    const stepNumber = index + 1;
+                    const isCompleted = currentStep > stepNumber;
+                    const isCurrent = currentStep === stepNumber;
+                    const active = isCompleted || isCurrent;
 
-        <div className="mb-12">
-
-            <div className="flex items-center justify-between">
-
-                {
-
-                    steps.map((step, index) => {
-
-                        const active = currentStep >= index + 1;
-
-                        return (
-
+                    return (
+                        <div key={step.title} className="flex flex-col items-center text-center">
                             <div
-                                key={step.title}
-                                className="flex-1 flex items-center"
+                                className={`w-10 h-10 rounded-[8px] border flex items-center justify-center text-sm transition-colors ${
+                                    isCurrent
+                                        ? "bg-[#FFFFFF] border-[#FFFFFF] text-[#000000]"
+                                        : isCompleted
+                                            ? "bg-[#33BFFF] border-[#33BFFF] text-[#000000]"
+                                            : "bg-[#101014] border-[#374151] text-[#A1A1AA]"
+                                }`}
                             >
-
-                                <div className="flex flex-col items-center">
-
-                                    <div
-                                        className={`
-                                        w-14
-                                        h-14
-                                        rounded-full
-                                        flex
-                                        items-center
-                                        justify-center
-                                        text-xl
-                                        transition-all
-                                        duration-300
-                                        ${
-                                            active
-                                                ? "bg-[#5865F2] text-white shadow-lg shadow-[#5865F2]/40"
-                                                : "bg-[#2B2D31] text-slate-500"
-                                        }
-                                    `}
-                                    >
-
-                                        {step.icon}
-
-                                    </div>
-
-                                    <p
-                                        className={`
-                                        mt-3
-                                        text-sm
-                                        font-semibold
-                                        ${
-                                            active
-                                                ? "text-white"
-                                                : "text-slate-500"
-                                        }
-                                    `}
-                                    >
-
-                                        {step.title}
-
-                                    </p>
-
-                                </div>
-
-                                {
-
-                                    index < steps.length - 1 && (
-
-                                        <div
-                                            className={`
-                                            flex-1
-                                            h-1
-                                            mx-4
-                                            rounded-full
-                                            ${
-                                                currentStep > index + 1
-                                                    ? "bg-[#5865F2]"
-                                                    : "bg-[#2B2D31]"
-                                            }
-                                        `}
-                                        />
-
-                                    )
-
-                                }
-
+                                {step.icon}
                             </div>
 
-                        );
-
-                    })
-
-                }
-
+                            <p
+                                className={`mt-2 text-[12px] sm:text-[13px] font-medium ${
+                                    active ? "text-[#FFFFFF]" : "text-[#A1A1AA]"
+                                }`}
+                            >
+                                {stepNumber}. {step.title}
+                            </p>
+                        </div>
+                    );
+                })}
             </div>
-
         </div>
-
     );
-
 }

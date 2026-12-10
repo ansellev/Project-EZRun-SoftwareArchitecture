@@ -1,352 +1,213 @@
 import { useEffect, useState } from "react";
 import {
-    FaGamepad,
-    FaTrophy,
-    FaUsers,
+    FaChartLine,
     FaCheckCircle,
     FaClock,
-    FaUpload,
-    FaChartLine,
+    FaGamepad,
     FaLayerGroup,
+    FaTrophy,
+    FaUpload,
+    FaUsers,
 } from "react-icons/fa";
 
 import Layout from "../components/Layout";
 import StatCard from "../components/StatCard";
 import DashboardHero from "../components/DashboardHero";
 import QuickAccessCard from "../components/QuickAccessCard";
+import SectionTitle from "../components/ui/SectionTitle";
+import Badge from "../components/ui/Badge";
 
-import { getDashboardStats } from "../services/runs";
+import { getDashboardStats, getRuns } from "../services/runs";
+import { getGames } from "../services/games";
 import { isGuest } from "../utils/auth";
 
+const techStack = [
+    "React",
+    "Vite",
+    "Tailwind CSS",
+    "NestJS",
+    "Prisma ORM",
+    "MySQL",
+];
+
+const features = [
+    "Submit speedruns with video proof",
+    "Live game & category leaderboards",
+    "Moderator approval workflow",
+    "Admin management panel",
+    "Run discussion comments",
+    "Personal runner profile & stats",
+];
+
 export default function Dashboard() {
-
     const [stats, setStats] = useState({
-
         totalGames: 0,
         totalRuns: 0,
         approvedRuns: 0,
         pendingRuns: 0,
         totalUsers: 0,
-
     });
+    const [runs, setRuns] = useState([]);
+    const [games, setGames] = useState([]);
+    const [loadingData, setLoadingData] = useState(true);
 
     useEffect(() => {
+        let active = true;
 
-        loadStats();
+        async function fetchDashboard() {
+            try {
+                const [statsRes, runsRes, gamesRes] = await Promise.all([
+                    getDashboardStats(),
+                    getRuns(1, 50),
+                    getGames(),
+                ]);
 
+                if (active) {
+                    setStats(statsRes.data);
+                    setRuns(runsRes.data || []);
+                    setGames(gamesRes.data || []);
+                }
+            } catch (err) {
+                console.error(err);
+            } finally {
+                if (active) {
+                    setLoadingData(false);
+                }
+            }
+        }
+
+        fetchDashboard();
+        return () => {
+            active = false;
+        };
     }, []);
 
-    async function loadStats() {
-
-        try {
-
-            const response = await getDashboardStats();
-
-            setStats(response.data);
-
-        }
-
-        catch (err) {
-
-            console.log(err);
-
-        }
-
-    }
-
     return (
-
         <Layout>
+            <DashboardHero runs={runs} games={games} loading={loadingData} />
 
-            {/* ================= HERO ================= */}
+            {/* STATISTICS */}
+            <section className="mt-10">
+                <SectionTitle subtitle="Live counts across games, submissions, and registered runners.">
+                    Platform Statistics
+                </SectionTitle>
 
-            <DashboardHero />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                    <StatCard
+                        title="Games"
+                        value={stats.totalGames}
+                        subtitle="Supported titles"
+                        icon={<FaGamepad />}
+                    />
+                    <StatCard
+                        title="Total Runs"
+                        value={stats.totalRuns}
+                        subtitle="All submissions"
+                        icon={<FaChartLine />}
+                    />
+                    <StatCard
+                        title="Approved"
+                        value={stats.approvedRuns}
+                        subtitle="Verified records"
+                        icon={<FaCheckCircle />}
+                        accentClass="text-[#33BFFF]"
+                    />
+                    <StatCard
+                        title="Pending"
+                        value={stats.pendingRuns}
+                        subtitle="Waiting review"
+                        icon={<FaClock />}
+                        accentClass="text-[#FBBF24]"
+                    />
+                    <StatCard
+                        title="Runners"
+                        value={stats.totalUsers}
+                        subtitle="Registered accounts"
+                        icon={<FaUsers />}
+                    />
+                </div>
+            </section>
 
-            {/* ================= STATISTICS ================= */}
+            {/* QUICK ACCESS & ABOUT */}
+            <section className="grid lg:grid-cols-2 gap-6 mt-10">
+                <div className="surface-panel p-5">
+                    <h2 className="text-[20px] font-semibold text-[#FFFFFF] mb-4">
+                        Quick Access
+                    </h2>
 
-            <section className="mt-14">
+                    <div className="space-y-3">
+                        <QuickAccessCard
+                            to="/games"
+                            title="Browse Games"
+                            description="Explore all supported speedrun titles."
+                            icon={<FaGamepad />}
+                        />
+                        <QuickAccessCard
+                            to="/categories"
+                            title="Categories"
+                            description="Check categories across available games."
+                            icon={<FaLayerGroup />}
+                        />
+                        <QuickAccessCard
+                            to="/leaderboard"
+                            title="Leaderboards"
+                            description="View verified rankings and fastest runs."
+                            icon={<FaTrophy />}
+                        />
+                        {!isGuest() && (
+                            <QuickAccessCard
+                                to="/submit-run"
+                                title="Submit Run"
+                                description="Send a new attempt for moderator verification."
+                                icon={<FaUpload />}
+                            />
+                        )}
+                    </div>
+                </div>
 
-                <div className="flex justify-between items-center mb-8">
-
+                <div className="surface-panel p-5 flex flex-col justify-between gap-6">
                     <div>
-
-                        <h2 className="text-4xl font-bold">
-
-                            Dashboard Statistics
-
+                        <h2 className="text-[20px] font-semibold text-[#FFFFFF] mb-2">
+                            About EZRUN
                         </h2>
-
-                        <p className="text-slate-400 mt-2">
-
-                            Overview data dari seluruh aktivitas EZRUN.
-
+                        <p className="text-[14px] leading-[22px] text-[#A1A1AA]">
+                            EZRUN is a streamlined speedrunning hub built for managing
+                            game leaderboards, verifying video submissions, and discussing
+                            strategies with the community.
                         </p>
 
-                    </div>
-
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-6">
-
-                    <StatCard
-
-                        title="Games"
-
-                        value={stats.totalGames}
-
-                        subtitle="Registered Games"
-
-                        icon={<FaGamepad />}
-
-                        color="text-[#5865F2]"
-
-                    />
-
-                    <StatCard
-
-                        title="Runs"
-
-                        value={stats.totalRuns}
-
-                        subtitle="Total Submitted"
-
-                        icon={<FaChartLine />}
-
-                        color="text-pink-400"
-
-                    />
-
-                    <StatCard
-
-                        title="Approved"
-
-                        value={stats.approvedRuns}
-
-                        subtitle="Verified Runs"
-
-                        icon={<FaCheckCircle />}
-
-                        color="text-green-400"
-
-                    />
-
-                    <StatCard
-
-                        title="Pending"
-
-                        value={stats.pendingRuns}
-
-                        subtitle="Waiting Approval"
-
-                        icon={<FaClock />}
-
-                        color="text-yellow-400"
-
-                    />
-
-                    <StatCard
-
-                        title="Players"
-
-                        value={stats.totalUsers}
-
-                        subtitle="Registered Users"
-
-                        icon={<FaUsers />}
-
-                        color="text-purple-400"
-
-                    />
-
-                </div>
-
-            </section>
-
-            {/* ================= CONTENT ================= */}
-
-            <section className="grid lg:grid-cols-2 gap-8 mt-14">
-
-                {/* QUICK ACCESS */}
-
-                <div className="glass p-8 rounded-3xl">
-
-                    <h2 className="text-3xl font-bold mb-8">
-
-                        ⚡ Quick Access
-
-                    </h2>
-
-                    <div className="space-y-5">
-
-                        <QuickAccessCard
-
-                            to="/games"
-
-                            title="Browse Games"
-
-                            description="Lihat seluruh game speedrun."
-
-                            icon={<FaGamepad />}
-
-                            color="bg-[#5865F2]/10 text-[#5865F2]"
-
-                        />
-
-                        <QuickAccessCard
-
-                            to="/categories"
-
-                            title="Categories"
-
-                            description="Lihat seluruh kategori speedrun."
-
-                            icon={<FaLayerGroup />}
-
-                            color="bg-purple-500/10 text-purple-400"
-
-                        />
-
-                        <QuickAccessCard
-
-                            to="/leaderboard"
-
-                            title="Leaderboard"
-
-                            description="Lihat ranking tercepat."
-
-                            icon={<FaTrophy />}
-
-                            color="bg-yellow-500/10 text-yellow-400"
-
-                        />
-
-                        {
-
-                            !isGuest()
-
-                            &&
-
-                            <QuickAccessCard
-
-                                to="/submit-run"
-
-                                title="Submit Run"
-
-                                description="Submit speedrun baru."
-
-                                icon={<FaUpload />}
-
-                                color="bg-green-500/10 text-green-400"
-
-                            />
-
-                        }
-
-                    </div>
-
-                </div>
-
-                {/* ABOUT */}
-
-                <div className="glass p-8 rounded-3xl">
-
-                    <h2 className="text-3xl font-bold mb-8">
-
-                        🚀 About EZRUN
-
-                    </h2>
-
-                    <p className="text-slate-300 leading-8">
-
-                        EZRUN merupakan platform modern untuk komunitas
-                        speedrunner dalam mengelola leaderboard,
-                        submit run, approval run,
-                        serta berdiskusi melalui komentar.
-
-                    </p>
-
-                    <div className="mt-8">
-
-                        <h3 className="font-semibold text-[#5865F2] mb-4">
-
-                            Technology Stack
-
-                        </h3>
-
-                        <div className="flex flex-wrap gap-3">
-
-                            <span className="px-4 py-2 rounded-full bg-[#5865F2]/10 text-[#8EA1FF]">
-
-                                React
-
-                            </span>
-
-                            <span className="px-4 py-2 rounded-full bg-[#5865F2]/10 text-[#8EA1FF]">
-
-                                Vite
-
-                            </span>
-
-                            <span className="px-4 py-2 rounded-full bg-green-500/10 text-green-400">
-
-                                NestJS
-
-                            </span>
-
-                            <span className="px-4 py-2 rounded-full bg-purple-500/10 text-purple-400">
-
-                                Prisma ORM
-
-                            </span>
-
-                            <span className="px-4 py-2 rounded-full bg-pink-500/10 text-pink-400">
-
-                                PostgreSQL
-
-                            </span>
-
-                            <span className="px-4 py-2 rounded-full bg-yellow-500/10 text-yellow-400">
-
-                                Tailwind CSS
-
-                            </span>
-
+                        <div className="mt-5">
+                            <h3 className="text-[12px] font-medium text-[#A1A1AA] mb-3">
+                                Core Features
+                            </h3>
+                            <ul className="grid sm:grid-cols-2 gap-2.5">
+                                {features.map((item) => (
+                                    <li
+                                        key={item}
+                                        className="flex items-center gap-2 text-[14px] text-[#FFFFFF]"
+                                    >
+                                        <FaCheckCircle className="text-[#33BFFF] shrink-0 text-xs" />
+                                        <span>{item}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-
                     </div>
 
-                    <div className="mt-10">
-
-                        <h3 className="font-semibold text-[#5865F2] mb-4">
-
-                            Features
-
+                    <div className="pt-4 border-t border-[#374151]">
+                        <h3 className="text-[12px] font-medium text-[#A1A1AA] mb-2.5">
+                            Technology Stack
                         </h3>
-
-                        <ul className="space-y-3 text-slate-300">
-
-                            <li>✅ Submit Speedrun</li>
-
-                            <li>✅ Leaderboard</li>
-
-                            <li>✅ Approval System</li>
-
-                            <li>✅ Admin Panel</li>
-
-                            <li>✅ Comment System</li>
-
-                            <li>✅ User Profile</li>
-
-                        </ul>
-
+                        <div className="flex flex-wrap gap-2">
+                            {techStack.map((tech) => (
+                                <Badge key={tech} color="muted" className="bg-[#101014]">
+                                    {tech}
+                                </Badge>
+                            ))}
+                        </div>
                     </div>
-
                 </div>
-
             </section>
-
         </Layout>
-
     );
-
 }

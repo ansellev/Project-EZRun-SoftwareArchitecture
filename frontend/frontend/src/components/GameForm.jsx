@@ -1,375 +1,146 @@
 import { useEffect, useRef, useState } from "react";
-
+import { FaImage, FaTrash } from "react-icons/fa";
 import Button from "./ui/Button";
 
 export default function GameForm({
     onSubmit,
     initialData = null,
 }) {
-
+    const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:3000";
     const fileInputRef = useRef(null);
 
     const [form, setForm] = useState({
-        title: "",
-        description: "",
+        title: initialData?.title || "",
+        description: initialData?.description || "",
     });
-
     const [imageFile, setImageFile] = useState(null);
-
-    const [preview, setPreview] = useState("");
-
+    const [preview, setPreview] = useState(
+        initialData?.image_url ? `${apiUrl}${initialData.image_url}` : ""
+    );
     const [error, setError] = useState("");
-
     const [submitting, setSubmitting] = useState(false);
 
-    // =========================
-    // INITIAL DATA
-    // =========================
-
     useEffect(() => {
-
-        if (initialData) {
-
-            setForm({
-                title: initialData.title || "",
-                description:
-                    initialData.description || "",
-            });
-
-            /*
-             * Game lama mungkin sudah mempunyai
-             * image_url dari backend.
-             */
-
-            if (initialData.image_url) {
-
-                setPreview(
-                    `${import.meta.env.VITE_API_URL || "http://localhost:3000"}${initialData.image_url}`
-                );
-
-            } else {
-
-                setPreview("");
-
-            }
-
-        } else {
-
-            setForm({
-                title: "",
-                description: "",
-            });
-
-            setImageFile(null);
-            setPreview("");
-
-        }
-
-        setError("");
-
-    }, [initialData]);
-
-    // =========================
-    // CLEANUP PREVIEW
-    // =========================
-
-    useEffect(() => {
-
         return () => {
-
-            if (
-                preview &&
-                preview.startsWith("blob:")
-            ) {
-
+            if (preview && preview.startsWith("blob:")) {
                 URL.revokeObjectURL(preview);
-
             }
-
         };
-
     }, [preview]);
 
-    // =========================
-    // INPUT CHANGE
-    // =========================
-
     function handleChange(e) {
-
-        const {
-            name,
-            value,
-        } = e.target;
-
-        setForm((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
-
+        const { name, value } = e.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
     }
-
-    // =========================
-    // IMAGE CHANGE
-    // =========================
 
     function handleImageChange(e) {
-
-        const file =
-            e.target.files?.[0];
-
+        const file = e.target.files?.[0];
         setError("");
 
-        if (!file) {
+        if (!file) return;
 
-            return;
-
-        }
-
-        // =========================
-        // TYPE VALIDATION
-        // =========================
-
-        const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        ];
-
-        if (
-            !allowedTypes.includes(
-                file.type
-            )
-        ) {
-
-            setError(
-                "Only JPG, PNG, and WEBP images are allowed."
-            );
-
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) {
+            setError("Only JPG, PNG, and WEBP images are allowed.");
             e.target.value = "";
-
             return;
-
         }
 
-        // =========================
-        // SIZE VALIDATION
-        // =========================
-
-        const maxSize =
-            5 * 1024 * 1024;
-
+        const maxSize = 5 * 1024 * 1024;
         if (file.size > maxSize) {
-
-            setError(
-                "Image size must not exceed 5 MB."
-            );
-
+            setError("Image size must not exceed 5 MB.");
             e.target.value = "";
-
             return;
-
         }
-
-        // =========================
-        // SET FILE
-        // =========================
 
         setImageFile(file);
-
-        // =========================
-        // PREVIEW
-        // =========================
-
-        const objectUrl =
-            URL.createObjectURL(file);
-
-        setPreview(objectUrl);
-
+        setPreview(URL.createObjectURL(file));
     }
-
-    // =========================
-    // REMOVE IMAGE
-    // =========================
 
     function removeImage() {
-
         setImageFile(null);
-
-        setPreview(
-            initialData?.image_url
-                ? `${import.meta.env.VITE_API_URL || "http://localhost:3000"}${initialData.image_url}`
-                : ""
-        );
-
+        setPreview(initialData?.image_url ? `${apiUrl}${initialData.image_url}` : "");
         if (fileInputRef.current) {
-
             fileInputRef.current.value = "";
-
         }
-
         setError("");
-
     }
 
-    // =========================
-    // SUBMIT
-    // =========================
-
     async function handleSubmit(e) {
-
         e.preventDefault();
-
         setError("");
 
-        // =========================
-        // BASIC VALIDATION
-        // =========================
-
         if (!form.title.trim()) {
-
-            setError(
-                "Game title is required."
-            );
-
+            setError("Game title is required.");
             return;
-
         }
 
         if (!form.description.trim()) {
-
-            setError(
-                "Game description is required."
-            );
-
+            setError("Game description is required.");
             return;
-
         }
 
         try {
-
             setSubmitting(true);
-
             await onSubmit({
-
                 title: form.title.trim(),
-
-                description:
-                    form.description.trim(),
-
+                description: form.description.trim(),
                 image: imageFile,
-
             });
-
         } catch (err) {
-
-            console.error(err);
-
+            setError(err.response?.data?.message || "Unable to save game.");
         } finally {
-
             setSubmitting(false);
-
         }
-
-    }
-
-    // =========================
-    // OPEN FILE PICKER
-    // =========================
-
-    function openFilePicker() {
-
-        fileInputRef.current?.click();
-
     }
 
     return (
-
-        <form
-            onSubmit={handleSubmit}
-            className="space-y-6"
-        >
-
-            {/* =========================
-                ERROR
-            ========================= */}
-
+        <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-
-                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-
+                <div className="rounded-[8px] border border-[#FF5A5F]/60 bg-[#FF5A5F]/15 px-4 py-3 text-[14px] text-[#FFFFFF]">
                     {error}
-
                 </div>
-
             )}
 
-            {/* =========================
-                TITLE
-            ========================= */}
-
             <div>
-
-                <label className="block mb-2 text-sm font-semibold text-slate-300">
-
+                <label className="block mb-1.5 text-[14px] font-medium text-[#FFFFFF]">
                     Game Name
-
                 </label>
-
                 <input
                     type="text"
                     name="title"
                     value={form.title}
                     onChange={handleChange}
-                    placeholder="Example: Minecraft"
-                    className="input w-full"
+                    placeholder="Example: Celeste"
+                    className="input"
                     maxLength={100}
                     disabled={submitting}
                     required
                 />
-
             </div>
 
-            {/* =========================
-                DESCRIPTION
-            ========================= */}
-
             <div>
-
-                <label className="block mb-2 text-sm font-semibold text-slate-300">
-
+                <label className="block mb-1.5 text-[14px] font-medium text-[#FFFFFF]">
                     Description
-
                 </label>
-
                 <textarea
                     name="description"
                     value={form.description}
                     onChange={handleChange}
                     placeholder="Describe the game..."
-                    className="input w-full min-h-[140px] resize-none"
+                    className="input min-h-[110px] resize-none"
                     maxLength={1000}
                     disabled={submitting}
                     required
                 />
-
-                <div className="text-right text-xs text-slate-500 mt-2">
-
+                <div className="text-right text-[12px] text-[#A1A1AA] mt-1">
                     {form.description.length}/1000
-
                 </div>
-
             </div>
 
-            {/* =========================
-                IMAGE
-            ========================= */}
-
             <div>
-
-                <label className="block mb-2 text-sm font-semibold text-slate-300">
-
-                    Game Image
-
+                <label className="block mb-1.5 text-[14px] font-medium text-[#FFFFFF]">
+                    Game Cover Image
                 </label>
 
                 <input
@@ -381,158 +152,84 @@ export default function GameForm({
                     disabled={submitting}
                 />
 
-                {/* =========================
-                    IMAGE PREVIEW
-                ========================= */}
-
                 {preview ? (
-
-                    <div className="relative overflow-hidden rounded-2xl border border-slate-700 bg-[#1e1f22]">
-
+                    <div className="relative overflow-hidden rounded-[8px] border border-[#374151] bg-[#101014]">
                         <img
                             src={preview}
                             alt="Game preview"
-                            className="w-full h-56 object-cover"
+                            className="w-full h-44 object-cover"
                         />
 
-                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-5 pt-12">
-
-                            <div className="flex items-end justify-between gap-4">
-
-                                <div className="min-w-0">
-
-                                    <p className="text-sm font-semibold text-white truncate">
-
-                                        {imageFile
-                                            ? imageFile.name
-                                            : "Current game image"}
-
+                        <div className="p-3 bg-[#101014] border-t border-[#374151] flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="text-[13px] font-medium text-[#FFFFFF] truncate">
+                                    {imageFile ? imageFile.name : "Current game image"}
+                                </p>
+                                {imageFile && (
+                                    <p className="text-[12px] text-[#A1A1AA]">
+                                        {(imageFile.size / 1024 / 1024).toFixed(2)} MB
                                     </p>
+                                )}
+                            </div>
 
-                                    {imageFile && (
-
-                                        <p className="text-xs text-slate-400 mt-1">
-
-                                            {(
-                                                imageFile.size /
-                                                1024 /
-                                                1024
-                                            ).toFixed(2)}{" "}
-                                            MB
-
-                                        </p>
-
-                                    )}
-
-                                </div>
-
-                                <button
+                            <div className="flex items-center gap-2 shrink-0">
+                                <Button
                                     type="button"
+                                    size="sm"
+                                    variant="surface"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    disabled={submitting}
+                                >
+                                    Change
+                                </Button>
+                                <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="danger"
                                     onClick={removeImage}
                                     disabled={submitting}
-                                    className="shrink-0 rounded-lg bg-red-500/20 border border-red-500/30 px-3 py-2 text-xs font-semibold text-red-300 hover:bg-red-500/30 transition"
                                 >
-
-                                    Remove
-
-                                </button>
-
+                                    <FaTrash className="text-xs" />
+                                </Button>
                             </div>
-
                         </div>
-
                     </div>
-
                 ) : (
-
-                    /* =========================
-                       UPLOAD AREA
-                    ========================= */
-
                     <button
                         type="button"
-                        onClick={openFilePicker}
+                        onClick={() => fileInputRef.current?.click()}
                         disabled={submitting}
-                        className="w-full rounded-2xl border-2 border-dashed border-slate-700 bg-[#1e1f22]/70 px-6 py-12 text-center transition hover:border-[#5865F2] hover:bg-[#5865F2]/5 group"
+                        className="w-full rounded-[8px] border border-dashed border-[#374151] bg-[#101014] px-6 py-8 text-center transition-colors hover:border-[#33BFFF] cursor-pointer"
                     >
-
                         <div className="flex flex-col items-center">
-
-                            <div className="w-16 h-16 rounded-2xl bg-[#5865F2]/10 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
-
-                                🖼️
-
+                            <div className="w-10 h-10 rounded-[8px] bg-[#1A1A20] border border-[#374151] flex items-center justify-center text-base text-[#33BFFF] mb-2.5">
+                                <FaImage />
                             </div>
-
-                            <p className="text-white font-semibold">
-
+                            <p className="text-[#FFFFFF] text-[14px] font-medium">
                                 Choose an image
-
                             </p>
-
-                            <p className="text-sm text-slate-400 mt-2">
-
-                                Click to browse files from your computer
-
-                            </p>
-
-                            <p className="text-xs text-slate-500 mt-3">
-
+                            <p className="text-[12px] text-[#A1A1AA] mt-1">
                                 JPG, PNG, or WEBP • Maximum 5 MB
-
                             </p>
-
                         </div>
-
                     </button>
-
                 )}
-
-                {/* =========================
-                    CHANGE IMAGE BUTTON
-                ========================= */}
-
-                {preview && (
-
-                    <button
-                        type="button"
-                        onClick={openFilePicker}
-                        disabled={submitting}
-                        className="mt-3 w-full rounded-xl border border-slate-700 bg-[#313338] py-3 text-sm font-semibold text-slate-300 hover:bg-[#3b3d44] hover:text-white transition"
-                    >
-
-                        Change Image
-
-                    </button>
-
-                )}
-
             </div>
-
-            {/* =========================
-                SUBMIT
-            ========================= */}
 
             <div className="pt-2">
-
                 <Button
                     type="submit"
+                    variant="primary"
                     disabled={submitting}
-                    className="w-full py-4 text-base"
+                    className="w-full"
                 >
-
                     {submitting
                         ? "Saving..."
-                        : initialData
+                        : initialData?.game_id
                             ? "Update Game"
                             : "Create Game"}
-
                 </Button>
-
             </div>
-
         </form>
-
     );
-
 }

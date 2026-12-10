@@ -1,178 +1,72 @@
 import {
-
-    FaLayerGroup,
-
-    FaGamepad,
-
-    FaEdit,
-
-    FaTrash,
-
     FaArrowRight,
-
+    FaEdit,
+    FaGamepad,
+    FaLayerGroup,
+    FaTrash,
 } from "react-icons/fa";
-
 import Card from "./ui/Card";
 import Button from "./ui/Button";
-
 import { isAdmin } from "../utils/auth";
 
 export default function CategoryCard({
-
     category,
-
     onEdit,
-
     onDelete,
-
     onView,
-
 }) {
-
     return (
-
-        <Card
-
-            className="
-            transition-all
-            duration-300
-            hover:-translate-y-1
-            hover:border-[#5865F2]
-            hover:shadow-xl"
-
-        >
-
-            <div className="flex justify-between">
-
-                <div
-
-                    className="
-                    w-16
-                    h-16
-                    rounded-2xl
-                    bg-[#5865F2]/10
-                    flex
-                    items-center
-                    justify-center"
-
-                >
-
-                    <FaLayerGroup
-
-                        className="text-3xl text-[#5865F2]"
-
-                    />
-
+        <Card className="flex flex-col justify-between gap-4 transition-colors duration-150 hover:border-[#33BFFF]">
+            <div>
+                <div className="w-10 h-10 rounded-[8px] bg-[#1A1A20] border border-[#374151] flex items-center justify-center">
+                    <FaLayerGroup className="text-base text-[#33BFFF]" />
                 </div>
 
+                <h2 className="mt-4 text-[18px] font-semibold leading-[22px] text-[#FFFFFF]">
+                    {category.name}
+                </h2>
+
+                <div className="mt-2 flex items-center gap-2 text-[14px] text-[#A1A1AA]">
+                    <FaGamepad className="shrink-0 text-xs" />
+                    <span className="truncate">
+                        {category.game?.title || "Unknown Game"}
+                    </span>
+                </div>
             </div>
 
-            <h2
-
-                className="mt-6 text-2xl font-bold"
-
-            >
-
-                {category.name}
-
-            </h2>
-
-            <div
-
-                className="
-                mt-5
-                flex
-                items-center
-                gap-3
-                text-slate-400"
-
-            >
-
-                <FaGamepad />
-
-                <span>
-
-                    {category.game?.title}
-
-                </span>
-
-            </div>
-
-            <div
-
-                className="
-                mt-8
-                flex
-                gap-3"
-
-            >
-
+            <div className="flex items-center gap-2 pt-3 border-t border-[#374151]">
                 <Button
-
+                    size="sm"
+                    variant="primary"
                     className="flex-1"
-
-                    onClick={() =>
-
-                        onView(category)
-
-                    }
-
+                    onClick={() => onView(category)}
                 >
-
-                    <FaArrowRight />
-
-                    View
-
+                    <span>Leaderboard</span>
+                    <FaArrowRight className="text-[11px]" />
                 </Button>
 
-                {
-
-                    isAdmin()
-
-                    &&
-
+                {isAdmin() && (
                     <>
-
                         <Button
-
-                            variant="secondary"
-
-                            onClick={() =>
-
-                                onEdit(category)
-
-                            }
-
+                            size="sm"
+                            variant="surface"
+                            onClick={() => onEdit(category)}
+                            aria-label={`Edit ${category.name}`}
                         >
-
-                            <FaEdit />
-
+                            <FaEdit className="text-xs" />
                         </Button>
 
                         <Button
-
+                            size="sm"
                             variant="danger"
-
-                            onClick={() =>
-
-                                onDelete(category.category_id)
-
-                            }
-
+                            onClick={() => onDelete(category.category_id)}
+                            aria-label={`Delete ${category.name}`}
                         >
-
-                            <FaTrash />
-
+                            <FaTrash className="text-xs" />
                         </Button>
-
                     </>
-
-                }
-
+                )}
             </div>
-
         </Card>
-
     );
-
 }

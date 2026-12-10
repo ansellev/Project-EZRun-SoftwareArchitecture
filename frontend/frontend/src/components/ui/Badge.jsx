@@ -1,47 +1,22 @@
 export default function Badge({
-
     children,
-
-    color = "primary",
-
+    color = "default",
+    className = "",
 }) {
-
     const colors = {
-
-        primary:
-            "bg-[#5865F2]/20 text-[#8EA1FF]",
-
-        success:
-            "bg-emerald-500/20 text-emerald-400",
-
-        warning:
-            "bg-yellow-500/20 text-yellow-400",
-
-        danger:
-            "bg-red-500/20 text-red-400",
-
+        default: "bg-[#1A1A20] text-[#FFFFFF] border border-[#374151]",
+        primary: "bg-[#33BFFF]/15 text-[#33BFFF] border border-[#33BFFF]/40",
+        muted: "bg-[#1A1A20] text-[#A1A1AA] border border-[#374151]",
+        success: "bg-[#22C55E]/15 text-[#4ADE80] border border-[#22C55E]/40",
+        warning: "bg-[#F59E0B]/15 text-[#FBBF24] border border-[#F59E0B]/40",
+        danger: "bg-[#FF5A5F]/15 text-[#FF5A5F] border border-[#FF5A5F]/40",
     };
 
     return (
-
         <span
-
-            className={`
-                inline-flex
-                rounded-full
-                px-3
-                py-1
-                text-sm
-                font-medium
-                ${colors[color]}
-            `}
-
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium leading-[18px] ${colors[color] || colors.default} ${className}`}
         >
-
             {children}
-
         </span>
-
     );
-
 }
