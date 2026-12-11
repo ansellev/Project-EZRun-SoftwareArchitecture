@@ -11,6 +11,7 @@ import {
 } from "react-icons/fa";
 import { useEffect, useRef, useState } from "react";
 import { isGuest } from "../utils/auth";
+import ezrunLogo from "../assets/ezrun_logo.png";
 
 export default function Navbar() {
     const navigate = useNavigate();
@@ -51,18 +52,19 @@ export default function Navbar() {
     return (
         <header className="sticky top-0 z-50 bg-[#101014]/95 backdrop-blur-md border-b border-[#374151]">
             <div className="section h-16 flex items-center justify-between gap-4">
-                {/* BRAND */}
-                <Link
-                    to={guest ? "/" : "/dashboard"}
-                    className="flex items-center gap-2.5 shrink-0"
-                >
-                    <div className="w-9 h-9 rounded-[8px] bg-[#1A1A20] border border-[#374151] flex items-center justify-center text-[#33BFFF] text-base">
-                        <FaGamepad />
-                    </div>
-                    <span className="text-[18px] font-bold tracking-tight text-[#FFFFFF]">
-                        EZ<span className="text-[#33BFFF]">RUN</span>
-                    </span>
-                </Link>
+                
+{/* BRAND */}
+<Link
+    to={guest ? "/" : "/dashboard"}
+    className="flex items-center shrink-0"
+>
+    <img
+        src={ezrunLogo}
+        alt="EZRUN Logo"
+        className="w-[140px] h-10 object-cover object-center"
+    />
+</Link>
+
 
                 {/* DESKTOP NAV */}
                 <nav className="hidden lg:flex items-center gap-7">
